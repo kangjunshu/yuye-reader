@@ -214,4 +214,57 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:600px){
  .side .dial{margin:24px 0}
 }
-a[data-original]::after{content:" ↗";font-size:.72em;white-space:nowrap}
+a[data-original]:not(.entry)::after{content:" ↗";font-size:.72em;white-space:nowrap}
+
+/* Reading edition */
+:root{--page:#fbfaf8;--rule:#dededb}
+body{color:#202124}
+.brand span{position:relative;font-size:34px;letter-spacing:-.024em}
+.brand span::after{content:"";position:absolute;width:.15em;height:.15em;background:#3098e8;top:.04em;right:-.23em;border-radius:50%}
+.bar{height:76px;gap:clamp(24px,5vw,84px)}
+.bar nav{font-size:15px;font-weight:500;letter-spacing:.06em}
+.actions{margin-left:auto;gap:12px}
+.actions button,#drawer .close,#search .close{width:40px;height:40px;border-radius:50%;border:1px solid #171b2212;box-shadow:0 2px 5px #141e2f09,inset 0 1px 1px white}
+.actions svg{width:20px;height:20px}
+.actions button:hover{background:#f1f3f6}
+#drawer nav a{border:0;font-size:22px;padding:9px 0;font-weight:400}
+#drawer nav a:hover{color:#288ad5;text-decoration:none}
+.caption,.controls{left:0;right:0}
+.caption a{font-weight:400;letter-spacing:.01em}
+.controls button,.controls .all{min-height:42px}
+.controls button{width:44px}
+.entry>div{min-width:0;flex:1}
+.entry>img{flex:none;display:block}
+.entry small,.entry time{font-size:13px;color:#6a696d}
+.entry h3{line-height:1.5}
+.entry p{color:#595a5e}
+.compacted .entry>img{display:none}
+article img[src$="/yuye.jpeg"]{width:84px;height:84px;margin:0;border-radius:50%;object-fit:cover}
+#comments{margin-top:36px;min-width:0}
+#comments .more{display:block;width:100%;margin:0 0 12px;padding:12px}
+#comments>a{color:var(--ink);font-size:14px}
+#comments .wl-panel{--waline-theme-color:var(--ink);--waline-active-color:#2788da}
+.focused #comments{display:none}
+footer{position:relative;background:#f3f4f5;border:none;margin-top:56px}
+.shore{width:100%;height:clamp(42px,6vw,88px);display:block;background:linear-gradient(var(--page),#f3f4f5)}
+.bottom{padding-top:32px}
+@media(max-width:800px){
+ .bar{gap:18px;height:68px}.actions{margin-left:0;gap:9px}
+ .bar nav{margin-left:auto}.bar nav a:not(:first-child){display:none}
+ .brand span{font-size:30px}
+ .actions button{height:38px;width:38px}
+ .entry:has(h3){padding:22px 0;gap:18px}
+ .entry:has(h3) p,.entry:has(h3) small span{display:none}
+ .entry:has(h3) h3{margin:5px 0 0;font-size:18px;line-height:1.53;font-weight:500;text-wrap:pretty}
+ .entry:has(h3) small{display:block;line-height:1.35}
+ .entry>img{width:clamp(74px,22vw,112px);aspect-ratio:1.12}
+ .group .entry:has(h3),.compacted .entry:has(h3){padding:15px 0}
+ .entry small,.entry time{font-size:12px}
+ .head h2{font-size:22px}
+ .hero .caption{font-size:clamp(26px,7.3vw,36px);line-height:1.36;bottom:86px}
+ .card h3{font-size:21px}
+ .bottom{padding-top:22px}
+ footer{margin-top:18px}
+ article img[src$="/yuye.jpeg"]{width:68px;height:68px}
+}
+a.entry[data-original] h3::after{content:" ↗";font-size:.75em;color:var(--ink)}
