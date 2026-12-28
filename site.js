@@ -58,6 +58,17 @@ function print(el){
    const t=Math.max(0,Math.min(1,(level-.49)*contrast+.46+(seed/4294967296-.5)*.18))
    for(let k=0;k<3;k++)data[i+k]=ink[k]+(paper[k]-ink[k])*t
   }
+  // Slight cyan/red registration offset, once per plate. Keep the grain single.
+  if(!el.matches('.thumb')){
+   const step=4*Math.max(1,Math.round(w/900))
+   for(let row=0;row<h;row++){
+    const end=(row+1)*w*4-step
+    for(let j=row*w*4+step;j<end;j+=4){
+     data[j]+=.18*(data[j+step]-data[j])
+     data[j+2]+=.14*(data[j-step+2]-data[j+2])
+    }
+   }
+  }
   ctx.putImageData(image,0,0)
   el.append(canvas);el.classList.add('ready')
  }
@@ -80,9 +91,10 @@ if(hero){
    if(id!==serial)return
    $('.slides').replaceChildren(slide);print(pic)
    document.body.style.setProperty('--ink',p.color)
-   $('output',hero).textContent=String(index+1).padStart(2,'0')+' / 06'
+   $('output',hero).textContent=String(index+1).padStart(2,'0')+' / '+String(covers.length).padStart(2,'0')
    if(!low)slide.animate([{transform:'translateX('+d*1.8+'%)'},{transform:'none'}],{duration:310,easing:'ease-out'})
   }
+  img.onerror=()=>{if(id===serial)index=covers.indexOf($('.caption a').getAttribute('href').replace('.html',''))}
   img.src=p.img
  }
  bind('.hero .prev',()=>move(-1));bind('.hero .next',()=>move(1));gesture(hero,move)
@@ -104,14 +116,20 @@ function filter(){
 const drawer=$('#drawer')
 all('#drawer nav a').forEach((a,i)=>a.style.setProperty('--order',i))
 function openPanel(d){
- d.classList.remove('closing')
+ if(d.open)return
  d.showModal();d.scrollTop=0
+ if(!low&&d.animate)d.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})
 }
-function closePanel(d){
+async function closePanel(d){
  if(!d.open||d.classList.contains('closing'))return
- if(low||d.id==='viewer'){d.close();return}
  d.classList.add('closing')
- setTimeout(()=>{d.close();d.classList.remove('closing')},265)
+ if(!low&&d.id!=='viewer'&&d.animate){
+  const start=getComputedStyle(d).opacity
+  const exit=d.animate([{opacity:start},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'})
+  try{await exit.finished}catch{}
+  d.close();exit.cancel()
+ }else d.close()
+ d.classList.remove('closing')
 }
 function keyboardSize(){
  if(!search.open||!window.visualViewport)return
@@ -135,7 +153,31 @@ all('.years button').forEach((b,i)=>b.onclick=()=>{
   if(!item.hidden)count++
  }
  $('.years output').textContent=count+' 篇'
+ history.replaceState({...history.state,yearIndex:i},'')
+
 })
+const years=all('.years button')
+if(years.length&&history.state?.yearIndex)years[history.state.yearIndex]?.click()
+let opening=null
+bind('.jacket',e=>{
+ if(low||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+ const a=e.currentTarget,leaf=$('.leaf',a)
+ if(!leaf.animate)return
+ e.preventDefault()
+ if(opening)return
+ const from=getComputedStyle(leaf).transform
+ a.classList.add('opening')
+ const turn=leaf.animate([{transform:from},{transform:'rotateY(-80deg)'}],{duration:300,easing:'cubic-bezier(.28,.08,.28,1)',fill:'both'})
+ opening=turn
+ turn.finished.then(()=>{if(opening===turn)location.assign(a.href)},()=>{})
+})
+function resetBook(){
+ opening?.cancel();opening=null
+ $('.jacket.opening')?.classList.remove('opening')
+}
+addEventListener('pageshow',resetBook)
+addEventListener('pagehide',resetBook)
+addEventListener('keydown',e=>{if(e.key==='Escape'&&opening)resetBook()})
 bind('.lucky',()=>{const pool=posts.filter(p=>!p.external);location.href=pool[Math.floor(Math.random()*pool.length)].n+'.html'})
 bind('.compact',e=>e.target.textContent=$('.list').classList.toggle('compacted')?'图文列表':'精简列表')
 bind('.restore',e=>{const on=$('.bookcover').classList.toggle('original');e.target.textContent=on?'看印刷效果':'看原图';e.target.setAttribute('aria-pressed',on)})
@@ -164,7 +206,12 @@ if($('.reading')){
   if(on)scrollTo(0,0);else $('header',read).scrollIntoView()
  }
  bind('.focus',()=>focus(true));bind('.leave',()=>focus(false))
- const update=()=>{const r=art.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(innerHeight-r.top)*100/r.height))+'%'}
+ const handheld=matchMedia('(max-width:800px)'),tools=$('.readingTools',read)
+ const anchor=document.createComment('reader tools')
+ tools.before(anchor)
+ const relocate=()=>{if(handheld.matches)art.after(tools);else anchor.after(tools)}
+ relocate();handheld.addEventListener('change',relocate)
+ const update=()=>{if(handheld.matches)return;const r=art.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(innerHeight-r.top)*100/r.height))+'%'}
  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update()
 }
 const viewer=$('#viewer'),images=all('article img,.album img').filter(i=>!i.closest('a'))
@@ -220,7 +267,7 @@ for(const panel of document.querySelectorAll('.dial')){
 }
 })()
 
-// Static grain shading from paper white to black ink.
+// Static grain shading from paper to mist grey.
 const shore=$('.shore')
 if(shore){
  const ctx=shore.getContext('2d'),w=shore.width,h=shore.height
@@ -232,7 +279,7 @@ if(shore){
   for(let x=0;x<w;x++){
    const noise=(rand()+rand()-1)*t*(1-t)*2.8
    const p=Math.min(1,Math.max(0,t+noise)),i=4*(y*w+x)
-   data[i]=251-226*p;data[i+1]=250-225*p;data[i+2]=248-217*p;data[i+3]=255
+   data[i]=251-15*p+noise*22;data[i+1]=250-11*p+noise*22;data[i+2]=248-7*p+noise*22;data[i+3]=255
   }
  }
  ctx.putImageData(raster,0,0)
