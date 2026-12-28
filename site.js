@@ -18,37 +18,55 @@ function gesture(el,move){
 function print(el){
  const img=$('img',el),tone=el.style.getPropertyValue('--tone')
  const draw=()=>{
-  if(!img.naturalWidth||!el.isConnected)return
+  const plate=el.dataset.plate
+  if((img&&!img.naturalWidth)||!el.isConnected||el.classList.contains('ready'))return
   const canvas=document.createElement('canvas')
-  const scale=Math.min(1,2000/img.naturalWidth,1600/img.naturalHeight)
-  const w=canvas.width=Math.round(img.naturalWidth*scale),h=canvas.height=Math.round(img.naturalHeight*scale)
+  const limit=el.matches('.thumb')?360:el.closest('.volume')?760:2000
+  const width=img?img.naturalWidth:1600,height=img?img.naturalHeight:740
+  const scale=Math.min(1,limit/width,Math.min(limit,1600)/height)
+  const w=canvas.width=Math.round(width*scale),h=canvas.height=Math.round(height*scale)
   const ctx=canvas.getContext('2d',{alpha:false,colorSpace:'srgb',willReadFrequently:true})
   if(!ctx)return
-  ctx.drawImage(img,0,0,w,h)
+  if(img)ctx.drawImage(img,0,0,w,h)
+  else {
+   const k=Number(plate)
+   ctx.save()
+   ctx.scale(w/1600,h/740)
+   ctx.fillStyle='#ccc';ctx.fillRect(0,0,1600,740)
+   ctx.strokeStyle='#303030';ctx.lineWidth=3
+   ctx.translate(660+(k%3)*135,370)
+   ctx.rotate((k%3-1)*.22)
+   for(let j=-78;j<=78;j++){
+    ctx.beginPath()
+    if(k%3===0)ctx.ellipse(0,540-j*2,980+j*8,550+j*6,.002*j*(1+k/3),0,Math.PI*2)
+    if(k%3===1){ctx.moveTo(-1200,12*j);ctx.bezierCurveTo(-150,-920+9*j,70,950-j*(k+1),1200,12*j)}
+    if(k%3===2)ctx.ellipse(j*6,0,620,310,Math.PI*j/(150+k*8),0,Math.PI*2)
+    ctx.stroke()
+   }
+   ctx.restore()
+  }
   let image
   try{image=ctx.getImageData(0,0,w,h)}catch{return}
-  const data=image.data,ink=tone.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),paper=[245,244,242]
-  const full=!el.closest('.card')
-  const shift=full?Math.max(1,Math.round(w/460)):0
-  const split=full?new Uint8ClampedArray(data):data
+  const data=image.data,ink=tone.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),paper=[242,238,231]
+  const lift=img?.src.endsWith('/gear.webp')
+  const contrast=img?.src.match(/(homepage|safari)\.webp/)?1.02:1.34
   let seed=203
   for(let i=0;i<data.length;i+=4){
    seed=(Math.imul(seed,1664525)+1013904223)>>>0
    const luma=(data[i]*.26+data[i+1]*.63+data[i+2]*.11)/255
-   const grit=seed/4294967296-.5
-   const t=Math.max(0,Math.min(1,(luma-.49)*1.49+.47+grit*(full?.285:.205)))
-   const edge=shift&&i%(4*w)>=shift*4?(split[i+1]-split[i+1-shift*4])*.34:0
-   const tint=full?Math.max(0,1-Math.abs(t-.52)*2)*16:0
-   data[i]=Math.min(245,ink[0]+(paper[0]-ink[0])*t+edge-tint*.55)
-   data[i+1]=Math.min(244,ink[1]+(paper[1]-ink[1])*t-edge+tint*.62)
-   data[i+2]=Math.min(244,ink[2]+(paper[2]-ink[2])*t+tint)
+   const level=lift?Math.sqrt(luma):luma
+   const t=Math.max(0,Math.min(1,(level-.49)*contrast+.46+(seed/4294967296-.5)*.18))
+   for(let k=0;k<3;k++)data[i+k]=ink[k]+(paper[k]-ink[k])*t
   }
   ctx.putImageData(image,0,0)
   el.append(canvas);el.classList.add('ready')
  }
- if(img.complete)draw();else img.addEventListener('load',draw,{once:true})
+ if(!img||img.complete)draw();else img.addEventListener('load',draw,{once:true})
 }
-all('.print').forEach(print)
+const lazyPrint='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting){lazyPrint.unobserve(e.target);print(e.target)}
+},{rootMargin:'180px'}):null
+all('.print').forEach(el=>{if(lazyPrint&&el.closest('.volume,.thumb'))lazyPrint.observe(el);else print(el)})
 const hero=$('.hero')
 if(hero){
  let index=0,serial=0
@@ -74,17 +92,50 @@ const search=$('#search'),query=$('#q'),results=$('#results')
 function filter(){
  const q=query.value.toLowerCase().trim()
  results.replaceChildren()
- posts.filter(p=>[p.title,p.date,p.cat,p.desc,...p.tags].join(' ').toLowerCase().includes(q)).forEach(p=>{
+ const hits=q?posts.filter(p=>[p.title,p.date,p.cat,p.desc,...p.tags].join(' ').toLowerCase().includes(q)):posts.slice(0,6)
+ $('#matches').textContent=q?'找到 '+hits.length+' 篇':'最近发布'
+ results.scrollTop=0
+ hits.forEach(p=>{
   const a=document.createElement('a'),time=document.createElement('small')
-  a.href=p.external||p.n+'.html';time.textContent=p.date+'　'+p.cat;a.append(time,p.title);results.append(a)
+  a.href=p.external||p.n+'.html';time.textContent=p.date;a.append(time,p.title);results.append(a)
  })
  if(!results.childElementCount)results.textContent='没有匹配的文章'
 }
-bind('.find',()=>{filter();search.showModal();query.focus()})
+const drawer=$('#drawer')
+all('#drawer nav a').forEach((a,i)=>a.style.setProperty('--order',i))
+function openPanel(d){
+ d.classList.remove('closing')
+ d.showModal();d.scrollTop=0
+}
+function closePanel(d){
+ if(!d.open||d.classList.contains('closing'))return
+ if(low||d.id==='viewer'){d.close();return}
+ d.classList.add('closing')
+ setTimeout(()=>{d.close();d.classList.remove('closing')},265)
+}
+function keyboardSize(){
+ if(!search.open||!window.visualViewport)return
+ const vv=window.visualViewport
+ search.style.setProperty('--usable',vv.height+'px')
+ search.style.setProperty('--top',vv.offsetTop+'px')
+}
+window.visualViewport?.addEventListener('resize',keyboardSize)
+window.visualViewport?.addEventListener('scroll',keyboardSize)
+bind('.find',()=>{filter();openPanel(search);query.focus({preventScroll:true});keyboardSize()})
 query.oninput=filter
-bind('.menu',()=>$('#drawer').showModal())
-bind('.close',e=>e.currentTarget.closest('dialog').close())
-all('dialog').forEach(d=>d.onclick=e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})
+query.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)results.querySelector('a')?.click()}
+bind('.menu',()=>openPanel(drawer))
+bind('.close',e=>closePanel(e.currentTarget.closest('dialog')))
+for(const d of [drawer,search])d.oncancel=e=>{e.preventDefault();closePanel(d)}
+all('.years button').forEach((b,i)=>b.onclick=()=>{
+ all('.years button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)))
+ let count=0
+ for(const item of all('.volume')){
+  item.hidden=!!i&&item.dataset.year!==b.textContent
+  if(!item.hidden)count++
+ }
+ $('.years output').textContent=count+' 篇'
+})
 bind('.lucky',()=>{const pool=posts.filter(p=>!p.external);location.href=pool[Math.floor(Math.random()*pool.length)].n+'.html'})
 bind('.compact',e=>e.target.textContent=$('.list').classList.toggle('compacted')?'图文列表':'精简列表')
 bind('.restore',e=>{const on=$('.bookcover').classList.toggle('original');e.target.textContent=on?'看印刷效果':'看原图';e.target.setAttribute('aria-pressed',on)})
@@ -169,21 +220,22 @@ for(const panel of document.querySelectorAll('.dial')){
 }
 })()
 
-// A static band of ink at the end of the page, with no animation loop.
+// Static grain shading from paper white to black ink.
 const shore=$('.shore')
 if(shore){
- const ctx=shore.getContext('2d')
- let seed=3141
+ const ctx=shore.getContext('2d'),w=shore.width,h=shore.height
+ let seed=1797
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- for(let x=0;x<shore.width;x++){
-  const h=36+15*Math.sin(x/138)+8*Math.cos(x/59)+rand()*9
-  for(let i=0;i<h;i++){
-   const y=96-h*rand()*rand()
-   ctx.fillStyle=i%3?'#1f6fa3':'#613d73'
-   ctx.globalAlpha=.35*rand()
-   ctx.fillRect(x,y,1,1+rand()*2)
+ const raster=ctx.createImageData(w,h),data=raster.data
+ for(let y=0;y<h;y++){
+  const v=y/(h-1),t=v*v*(3-2*v)
+  for(let x=0;x<w;x++){
+   const noise=(rand()+rand()-1)*t*(1-t)*2.8
+   const p=Math.min(1,Math.max(0,t+noise)),i=4*(y*w+x)
+   data[i]=251-226*p;data[i+1]=250-225*p;data[i+2]=248-217*p;data[i+3]=255
   }
  }
+ ctx.putImageData(raster,0,0)
 }
 bind('.discuss',e=>{
  const btn=e.currentTarget,box=$('#comments')
