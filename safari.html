@@ -1,0 +1,239 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>从 2 FPS 到 60 FPS：Safari 开场优化 · 裕野</title><link rel="stylesheet" href="style.css?v=10"><script src="data.js?v=10" defer></script><script src="site.js?v=10" defer></script></head>
+<body id="top" style="--ink:#82442e"><div class="top"><div class="wrap bar"><a href="./" class="brand" aria-label="裕野馆藏首页"><span>YUYE</span><b>裕<br>野</b></a><nav><a href="latest.html">最新</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a></nav><div class="actions"><button class="find" aria-label="搜索文章"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button class="menu" aria-label="展开菜单"><svg viewBox="0 0 24 24"><path d="M2 6H22M2 12H22M2 18H22"/></svg></button></div></div></div>
+<dialog id="drawer"><div class="spread"><a href="./" class="brand" aria-label="裕野馆藏首页"><span>YUYE</span><b>裕<br>野</b></a><button class="close" aria-label="关闭">×</button></div><nav><a href="latest.html">最新</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a><a href="about.html">自序</a><a href="friends.html">友链</a><a href="settings.html">设置</a></nav><div class="pair"><button class="lucky">随阅</button><a href="https://kangjs.cc/#portfolio">主页 ↗</a></div><div class="inMenu"><h3>最近发布</h3><a href="hexo.html">从 Hexo 到独立服务器，近五年的折腾</a><a href="trapped.html">我不该被困在这里</a><a href="safari.html">从 2 FPS 到 60 FPS：Safari 开场优化</a><a data-original="true" href="https://kangjs.cc/wuxiangren/">《无相人》</a><a href="encounter.html">如果我们不曾相遇</a></div></dialog>
+<dialog id="search"><div class="spread"><h2>搜索馆藏</h2><button class="close" aria-label="关闭">×</button></div><input id="q" type="search" placeholder="标题、摘要、分类或年份" aria-label="搜索馆藏"><div id="results"></div></dialog>
+<dialog id="viewer"><button class="close" aria-label="关闭图片">×</button><img alt=""><div class="spread"><button class="prev" aria-label="上一张">←</button><span></span><button class="zoom">放大</button><button class="next" aria-label="下一张">→</button></div></dialog><div id="progress"></div><div class="bookcover"><div class="print" style="--tone:#82442e"><img src="https://kangjs.cc/homepage-update/dissolve.jpg" alt="从 2 FPS 到 60 FPS：Safari 开场优化"></div><button class="restore" aria-pressed="false">看原图</button></div><main class="wrap reading illustrated"><div class="column"><header><h1><span>从 2 FPS 到 60 FPS：Safari 开场优化</span></h1>
+ <div class="byline"><a class="chip" href="categories.html#Notes">Notes</a><a href="about.html">裕野</a><time>2026-12-27</time><a class="chip" href="tags.html#%E6%8A%80%E6%9C%AF%E6%89%8B%E8%AE%B0">技术手记</a></div>
+ <p></p><div class="readingTools"><button class="smaller" aria-label="减小字号">A−</button><button class="larger" aria-label="增大字号">A＋</button><button class="focus">专注阅读</button><button class="copy">复制链接</button></div></header>
+ <article><blockquote>
+<p>针对复杂实时动画在 WebKit 环境下的性能瓶颈，通过绘制管线优化、WebGL2 渲染架构迁移及跨场景画布复用，实现接近 30 倍的帧率提升。</p>
+</blockquote><h2 id="01-项目背景">01 / 项目背景</h2><p>在个人主页的开发过程中，首屏动画在 Chromium 与 WebKit 两种浏览器内核下表现出了显著的性能差异。</p><p>相同的硬件环境、相同的页面代码及视觉效果，在 Chrome 中能够流畅运行，而在 Safari 中，开场动画的帧率却一度下降至 2 FPS，单帧 JavaScript 回调耗时接近 490 ms。</p><p>测试设备为搭载 Apple M5 Pro 芯片、48 GB 统一内存的 MacBook Pro。考虑到设备本身的图形处理能力，这种程度的性能差异显然不能简单归因于硬件性能不足。</p><p>本次优化由 GPT 辅助完成，经过四次代码提交，脚本版本由 <code>coast66</code> 迭代至 <code>coast72</code>，主要涉及以下三个方向：</p><ul>
+<li>Canvas 2D 绘制管线的轻量化处理；</li>
+<li>基于 WebGL2 的 GPU 渲染架构迁移；</li>
+<li>跨场景渲染表面的复用与资源生命周期管理。</li>
+</ul><p>最终，Safari 下的开场动画由约 2 FPS 提升至稳定的 60 FPS，单帧 JavaScript 回调耗时降至 0.5–1.3 ms。</p><p>整个优化过程尽可能保留原有视觉设计，并将改动限制在目标浏览器环境内。</p><h2 id="02-原始渲染架构与性能瓶颈">02 / 原始渲染架构与性能瓶颈</h2><h3 id="2.1-高密度实时绘制">2.1 高密度实时绘制</h3><p>原始开场动画基于两块 Canvas 2D 画布实现，主要包含以下视觉元素：</p><ul>
+<li>九层动态丝带及半透明描边；</li>
+<li>三组圆弧，每组包含十六道描边；</li>
+<li>随光场变化的动态字符；</li>
+<li>多层柔光及透明度混合；</li>
+<li>基于滚动进度的场景切换与缩放动画。</li>
+</ul><p>为保证高分辨率显示设备上的视觉质量，画布根据设备像素比进行缩放，桌面端渲染倍率上限设置为 1.5。</p><p>在 1512 × 912 的测试窗口下，实际画布分辨率为 2268 × 1368，单块画布约包含 310 万个像素。</p><p>当这些元素需要在每一帧重新计算、绘制和合成时，渲染成本不仅来自像素数量，也来自大量重复的路径构建、文字栅格化、透明度混合以及绘制指令提交。</p><h3 id="2.2-Canvas-上下文配置">2.2 Canvas 上下文配置</h3><p>在排查过程中，发现原始代码针对 WebKit 环境设置了特殊的 Canvas 上下文参数：</p><pre><span class="line">const webkitIntro =</span>
+<span class="line">  /AppleWebKit/.test(navigator.userAgent) &amp;&amp;</span>
+<span class="line">  !/Chrome|Chromium|Android/.test(navigator.userAgent);</span>
+<span class="line"></span>
+<span class="line">const openingContext = {</span>
+<span class="line">  alpha: false,</span>
+<span class="line">  colorSpace: 'srgb',</span>
+<span class="line">  colorType: 'unorm8',</span>
+<span class="line">  willReadFrequently: webkitIntro</span>
+<span class="line">};</span>
+</pre><p>其中值得关注的是 <code>willReadFrequently</code>。</p><p>该参数用于向浏览器声明，应用可能频繁读取 Canvas 像素数据，例如调用 <code>getImageData()</code>。</p><p>浏览器可以据此调整画布的底层存储与渲染策略。在部分实现中，这可能使画布倾向于使用 CPU 或软件渲染路径，以降低频繁像素回读带来的开销。</p><p>这种策略对于读取密集型任务具有一定价值，但对于以实时绘制为主的动画场景，却可能产生相反的效果。</p><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>操作类型</th>
+<th>CPU 渲染路径</th>
+<th>GPU 渲染路径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>频繁像素回读</td>
+<td>通常更有利</td>
+<td>可能产生同步开销</td>
+</tr>
+<tr>
+<td>大规模实时绘制</td>
+<td>容易形成瓶颈</td>
+<td>通常更有利</td>
+</tr>
+<tr>
+<td>多层透明度混合</td>
+<td>CPU 负载较高</td>
+<td>适合并行处理</td>
+</tr>
+<tr>
+<td>复杂实时动画</td>
+<td>扩展性相对有限</td>
+<td>更适合高密度渲染</td>
+</tr>
+</tbody></table></div><p>本项目的开场动画属于典型的绘制密集型场景，而非像素读取密集型场景。</p><p>因此，这一上下文配置是值得重点排查的性能风险之一。</p><p>不过，Canvas 的具体加速策略由浏览器实现决定，不能仅凭该参数就断定 Safari 完全禁用了 GPU 加速。</p><h3 id="2.3-WebKit-的-Canvas-性能特征">2.3 WebKit 的 Canvas 性能特征</h3><p>WebKit Bugzilla 中已有多项与 Canvas 性能相关的公开报告，涉及大尺寸画布、离屏绘制、纹理上传以及帧调度稳定性等问题。</p><p>例如，Bug 236173 记录了特定测试条件下，大尺寸 Canvas 可能失去硬件加速，以及离屏画布合成带来的性能下降。</p><p>本项目的画布尺寸并未达到该报告中提及的 3840 × 3840，但这些记录提供了有价值的排查方向：在 WebKit 环境下，Canvas 2D 的实际性能不仅取决于绘制内容，也受到画布尺寸、底层存储策略和合成路径的影响。</p><p>对于需要持续重绘大量图形元素的实时动画，继续增加 Canvas 2D 绘制复杂度并不是理想的技术路线。</p><h2 id="03-第一阶段：优化-Canvas-2D-绘制管线">03 / 第一阶段：优化 Canvas 2D 绘制管线</h2><p>在迁移渲染架构之前，首先对现有 Canvas 2D 实现进行轻量化处理，以减少不必要的绘制成本，同时为 WebGL2 不可用时的回退方案保留相对合理的性能表现。</p><h3 id="3.1-分辨率分级">3.1 分辨率分级</h3><p>柔光效果本身具有较低的空间频率，对像素级精度并不敏感。</p><p>因此，将柔光层与高精度字符层分离：</p><ul>
+<li>柔光层使用最长边为 576 px 的低分辨率离屏画布；</li>
+<li>字符及文字保持原始渲染分辨率；</li>
+<li>最终通过缩放与合成恢复完整视觉效果。</li>
+</ul><p>这一策略避免了在全分辨率画布上重复计算大量低频视觉信息。</p><p>其核心思想与实时图形渲染中常见的多分辨率后处理类似：将高成本、低精度需求的效果交由低分辨率渲染表面处理，而将有限的计算资源集中在对清晰度敏感的元素上。</p><h3 id="3.2-路径复用">3.2 路径复用</h3><p>原始丝带效果需要为九层描边分别构建路径。</p><p>优化后，将路径构建与描边操作分离，在相同几何路径上重复执行不同宽度和透明度的描边。</p><p>由原来的九次路径构建调整为一次路径构建、九次描边。</p><p>虽然实际描边次数没有减少，但降低了重复生成路径及相关 JavaScript 调用的开销。</p><h3 id="3.3-字符绘制与可见性裁剪">3.3 字符绘制与可见性裁剪</h3><p>原始字符通过图集及 <code>drawImage()</code> 进行绘制。</p><p>在优化后的 WebKit Canvas 2D 路径中，字符改用 <code>fillText()</code>，同时增加可见性判断，跳过位于屏幕之外或透明度低于 0.046 的字符。</p><p>这里并不意味着 <code>fillText()</code> 在所有浏览器中都优于图集绘制。两者的实际性能取决于浏览器实现、字符数量、字体缓存及图像合成方式。</p><p>本次调整仅针对项目中的特定绘制场景。</p><p>通过提前剔除不可见元素，可以减少没有实际视觉贡献的绘制指令。</p><p>上述优化均限制在目标 WebKit 路径中，原有 Chromium 渲染逻辑保持不变。</p><h2 id="04-第二阶段：迁移至-WebGL2-渲染架构">04 / 第二阶段：迁移至 WebGL2 渲染架构</h2><p>Canvas 2D 优化能够减少部分绘制成本，但无法从根本上消除大量即时绘制指令带来的性能压力。</p><p>因此，本次迭代的核心是将开场动画迁移至基于 WebGL2 的 GPU 渲染管线。</p><h3 id="4.1-从即时绘制到批量几何提交">4.1 从即时绘制到批量几何提交</h3><p>原始 Canvas 2D 实现需要逐个处理路径、描边、字符及透明度混合。</p><p>迁移后的 WebGL2 实现则采用统一的几何数据组织方式：</p><ol>
+<li>创建独立的 WebGL2 渲染画布；</li>
+<li>初始化着色器程序及顶点缓冲；</li>
+<li>将当前帧的丝带、圆弧及字符转换为顶点数据；</li>
+<li>将数据统一写入 <code>Float32Array</code>；</li>
+<li>通过一次 <code>bufferData()</code> 完成当前帧的顶点数据上传；</li>
+<li>由 GPU 执行后续图形计算及栅格化。</li>
+</ol><p>每个顶点包含九个浮点数，对应 36 字节的顶点数据。</p><p>原始架构可以概括为：</p><pre><span class="line">JavaScript</span>
+<span class="line">    ↓</span>
+<span class="line">逐元素提交 Canvas 2D 绘制指令</span>
+<span class="line">    ↓</span>
+<span class="line">路径构建 / 描边 / 字符绘制</span>
+<span class="line">    ↓</span>
+<span class="line">浏览器栅格化与合成</span>
+<span class="line">    ↓</span>
+<span class="line">屏幕输出</span>
+</pre><p>迁移后的架构：</p><pre><span class="line">JavaScript</span>
+<span class="line">    ↓</span>
+<span class="line">几何数据生成与批量组织</span>
+<span class="line">    ↓</span>
+<span class="line">Float32Array / Vertex Buffer</span>
+<span class="line">    ↓</span>
+<span class="line">WebGL2 渲染管线</span>
+<span class="line">    ↓</span>
+<span class="line">Vertex Shader</span>
+<span class="line">    ↓</span>
+<span class="line">Fragment Shader</span>
+<span class="line">    ↓</span>
+<span class="line">Framebuffer / Compositing</span>
+<span class="line">    ↓</span>
+<span class="line">屏幕输出</span>
+</pre><p>这一架构并未完全消除 CPU 端的计算。动画状态更新、几何数据生成及缓冲区上传仍然需要由 JavaScript 负责。</p><p>但大量原本依赖 Canvas 2D 绘制指令完成的图形处理工作，被转移至更加适合并行计算的 GPU 渲染管线。</p><h3 id="4.2-基于-Fragment-Shader-的多层描边合成">4.2 基于 Fragment Shader 的多层描边合成</h3><p>丝带效果是整个开场动画中较为复杂的视觉元素之一。</p><p>原始实现通过多次半透明描边叠加形成柔和的光带。若直接将每一道描边转换为独立绘制操作，仍然会产生较多的绘制及混合开销。</p><p>因此，在 WebGL2 实现中，将多层描边的透明度计算合并至片元着色器：</p><pre><span class="line">float light = 1.0;</span>
+<span class="line"></span>
+<span class="line">for (int i = 1; i &lt;= 9; i++) {</span>
+<span class="line">    float width = 0.0015 + 0.008 * float(i);</span>
+<span class="line"></span>
+<span class="line">    light *= 1.0 - strength *</span>
+<span class="line">        clamp(</span>
+<span class="line">            0.5 + (width - d) / edge,</span>
+<span class="line">            0.0,</span>
+<span class="line">            1.0</span>
+<span class="line">        );</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line">opacity = 1.0 - light;</span>
+</pre><p>其中，每一层描边的覆盖率根据距离、描边宽度及边缘过渡参数计算。</p><p>在标准透明度叠加条件下，多层覆盖率可以表示为：</p><p>1 − ∏<sub>i=1</sub><sup>n</sup>(1 − α<sub>i</sub>)</p><p>通过计算各层剩余透射率的乘积，再转换为最终不透明度，可以在单次片元计算中得到多层描边叠加后的覆盖率。</p><p>这一方式保留了九层描边各自的宽度及边缘过渡特征，同时减少了对重复绘制和独立混合操作的依赖。</p><p>需要注意的是，该公式描述的是透明度合成。在不同颜色、混合模式及色彩空间下，完整的视觉等价性仍需要结合实际输出进行判断。</p><h3 id="4.3-多分辨率-Framebuffer-渲染">4.3 多分辨率 Framebuffer 渲染</h3><p>WebGL2 路径继续采用分辨率分级策略。</p><p>桌面端渲染分为两个主要阶段：</p><p><strong>Pass 1：低分辨率柔光渲染</strong></p><p>将柔光相关内容绘制至最长边不超过 900 px 的 Framebuffer，再将其作为纹理放大至完整渲染尺寸。</p><p><strong>Pass 2：全分辨率细节渲染</strong></p><p>在原始分辨率下绘制字符及其他需要保持清晰度的元素，完成最终合成。</p><pre><span class="line">Pass 1</span>
+<span class="line">Glow Geometry</span>
+<span class="line">    ↓</span>
+<span class="line">Low-resolution Framebuffer</span>
+<span class="line">    ↓</span>
+<span class="line">Glow Texture</span>
+<span class="line">    ↓</span>
+<span class="line">Upsampling</span>
+<span class="line">    ↓</span>
+<span class="line">Full-resolution Surface</span>
+<span class="line">    ↑</span>
+<span class="line">Character Geometry</span>
+<span class="line">Pass 2</span>
+</pre><p>对于移动端，则采用单阶段合成路径，以减少额外的渲染表面及合成成本。</p><p>这一设计在视觉质量、像素处理量和显存占用之间进行了针对性的权衡。</p><h2 id="05-第三阶段：跨场景画布复用">05 / 第三阶段：跨场景画布复用</h2><p>开场动画的性能问题并不局限于静止阶段。</p><p>在第二幕向第三幕过渡，以及开场动画与主页进行交接时，页面还需要处理圆环缩放、标题显示、扫光及背景揭示等多个动画状态。</p><p>如果在这一过程中频繁销毁和重建渲染表面，不仅可能增加资源分配开销，也容易导致不同图层之间出现视觉不连续。</p><p>因此，本次优化进一步调整了画布的生命周期。</p><h3 id="5.1-退场帧纹理缓存">5.1 退场帧纹理缓存</h3><p>在开场动画进入退场阶段时，将对应画面缓存为纹理。</p><p>后续的圆环放大、主页揭示及扫光效果，继续在同一 WebGL 渲染表面上完成。</p><p>直到用户滚出首屏，相关渲染资源才被释放。</p><p>这一策略使开场动画与主页之间不再需要立即切换至另一套独立的渲染表面，同时减少了转场期间重复生成复杂画面的需求。</p><h3 id="5.2-DOM-图层与-GPU-画布的合成">5.2 DOM 图层与 GPU 画布的合成</h3><p>由于 WebGL 画布采用不透明渲染配置，在跨场景复用过程中，可能遮挡原本由 DOM 管理的标题及背景元素。</p><p>为解决这一问题，针对 GPU 画布存在的状态增加条件化 CSS：</p><pre><span class="line">.home.intro-running:has(#silk + canvas) #opening {</span>
+<span class="line">    z-index: 1;</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line">.home.intro-running:has(#silk + canvas) .scene {</span>
+<span class="line">    background: transparent;</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line">.home.intro-running:has(#silk + canvas) #breeze {</span>
+<span class="line">    visibility: hidden;</span>
+<span class="line">}</span>
+</pre><p>通过 <code>:has()</code> 对特定 DOM 结构进行判断，仅在对应 GPU 画布存在时调整图层关系。</p><p>这一处理方式避免了对原有 Chromium 路径进行全局样式修改，也降低了不同浏览器之间产生视觉回归的风险。</p><h2 id="06-兼容性与异常回退">06 / 兼容性与异常回退</h2><p>WebGL2 的引入并不意味着可以完全移除原有 Canvas 2D 实现。</p><p>考虑到不同设备的图形能力、浏览器配置以及运行过程中可能发生的上下文异常，本项目仍然保留 Canvas 2D 作为回退路径。</p><p>主要覆盖以下情况：</p><ul>
+<li>无法成功获取 WebGL2 上下文；</li>
+<li>着色器编译或程序链接失败；</li>
+<li>WebGL 上下文丢失；</li>
+<li>GPU 渲染路径初始化失败。</li>
+</ul><p>整体采用渐进增强的实现思路：在满足运行条件时使用 WebGL2，在相关能力不可用时退回 Canvas 2D。</p><p>此外，当前浏览器识别逻辑仍然依赖 User-Agent 判断。这种方式虽然能够在本次测试环境中区分 Safari 与桌面 Chrome，但并不是长期最可靠的兼容性方案。</p><p>尤其是在 iOS 环境中，浏览器品牌与实际使用的浏览器内核并不总是一一对应。</p><p>后续可以进一步引入基于能力检测、运行时性能采样及动态渲染策略选择的机制，降低对 User-Agent 字符串的依赖。</p><h2 id="07-性能基准测试">07 / 性能基准测试</h2><h3 id="7.1-测试环境">7.1 测试环境</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>测试设备</td>
+<td>MacBook Pro</td>
+</tr>
+<tr>
+<td>处理器</td>
+<td>Apple M5 Pro</td>
+</tr>
+<tr>
+<td>统一内存</td>
+<td>48 GB</td>
+</tr>
+<tr>
+<td>浏览器</td>
+<td>Safari 27.4</td>
+</tr>
+<tr>
+<td>窗口尺寸</td>
+<td>1512 × 912</td>
+</tr>
+<tr>
+<td>设备像素比</td>
+<td>2</td>
+</tr>
+<tr>
+<td>画布渲染倍率</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td>实际画布分辨率</td>
+<td>2268 × 1368</td>
+</tr>
+<tr>
+<td>单版本测试次数</td>
+<td>3 次</td>
+</tr>
+<tr>
+<td>单次测试时长</td>
+<td>17 秒</td>
+</tr>
+</tbody></table></div><p>测试分别使用优化前与优化后的代码快照，通过独立的本地只读服务运行。</p><p>每次测试包含三个阶段：</p><ol>
+<li>开场动画持续运行，前六秒不进行交互；</li>
+<li>在第六秒及第八秒分别触发滚动手势，推进两幕转场；</li>
+<li>进入主页首屏，继续记录渲染表现。</li>
+</ol><p>测试过程中记录帧间隔、JavaScript 回调耗时及首次 <code>requestAnimationFrame</code> 回调时间。</p><h3 id="7.2-测试结果">7.2 测试结果</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>性能指标</th>
+<th>优化前</th>
+<th>优化后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开场静止帧率</td>
+<td>2.0–2.1 FPS</td>
+<td>60 FPS</td>
+</tr>
+<tr>
+<td>单帧 JS 回调耗时</td>
+<td>约 490 ms</td>
+<td>0.5–1.3 ms</td>
+</tr>
+<tr>
+<td>两幕转场帧率</td>
+<td>13.8–15.5 FPS</td>
+<td>59.8 FPS</td>
+</tr>
+<tr>
+<td>转场最长单帧</td>
+<td>543–549 ms</td>
+<td>47–54 ms</td>
+</tr>
+<tr>
+<td>主页首屏帧率</td>
+<td>23.4–25.8 FPS</td>
+<td>59.8–60 FPS</td>
+</tr>
+<tr>
+<td>首次 rAF 回调时间</td>
+<td>约 1.1 s</td>
+<td>0.19–0.25 s</td>
+</tr>
+</tbody></table></div><p>开场静止阶段的帧率提升约为 28.6–30 倍。</p><p>转场阶段的帧率提升约为 3.9–4.3 倍。</p><p>主页首屏帧率提升约为 2.3–2.6 倍。</p><p>在三次重复测试中，优化后的 GPU 渲染路径均成功延续至主页首屏，未触发 Canvas 2D 回退机制。</p><h3 id="7.3-帧预算分析">7.3 帧预算分析</h3><p>在以 60 FPS 为目标的渲染环境中，每帧可用时间约为：</p><p>T<sub>frame</sub> = 1000 / 60 ≈ 16.67 ms</p><p>优化前，开场阶段单帧 JavaScript 回调耗时约为 490 ms，远远超过正常的帧预算。</p><p>优化后，该指标下降至 0.5–1.3 ms，显著降低了 JavaScript 对主线程的占用。</p><p>不过，JavaScript 回调耗时并不等于完整的 GPU 渲染耗时。WebGL 指令提交、GPU 执行、浏览器合成及最终屏幕呈现之间仍然存在异步过程。</p><p>因此，不能将 0.5–1.3 ms 直接理解为整个渲染管线的实际执行时间。</p><p>同样，虽然优化后的转场平均帧率已经接近 60 FPS，但最长单帧仍达到 47–54 ms，说明个别时刻依然存在超出帧预算的情况。</p><p>平均帧率接近刷新率，并不意味着所有帧都实现了完全均匀的呈现。</p><h2 id="08-性能收益与资源开销">08 / 性能收益与资源开销</h2><p>本次架构迁移的主要收益来自实时绘制效率及主线程负载的改善，但也引入了额外的 GPU 资源开销。</p><p>以 2268 × 1368 的 RGBA8 全分辨率纹理为例，其理论存储成本为：</p><p>2268 × 1368 × 4 = 12,410,496 bytes</p><p>即约 12.41 MB，或 11.84 MiB。</p><p>退场阶段额外缓存一张同尺寸纹理，两张纹理的理论存储成本合计约为 24.82 MB。</p><p>这一数值仅代表对应纹理本身的像素存储成本，并不包含：</p><ul>
+<li>Framebuffer 的其他附件；</li>
+<li>顶点缓冲区；</li>
+<li>浏览器内部渲染表面；</li>
+<li>驱动程序及图形资源管理开销。</li>
+</ul><p>因此，实际 GPU 资源占用可能高于这一估算值。</p><p>通过在滚出首屏后释放相关资源，可以避免开场动画结束后仍长期保留不再使用的全尺寸纹理。</p><p>着色器程序在初始化阶段完成编译。根据本次测试记录，加载阶段观察到的最长单帧约为 23 ms，未出现与原始渲染路径相同量级的持续性卡顿。</p><h2 id="09-测试局限与后续优化方向">09 / 测试局限与后续优化方向</h2><p>尽管本次测试取得了较为明显的性能改善，但仍有若干需要进一步验证的问题。</p><h3 id="优化贡献尚未独立量化">优化贡献尚未独立量化</h3><p>Canvas 2D 轻量化、WebGL2 架构迁移及跨场景画布复用是作为完整方案进行测试的。</p><p>目前尚未针对三个阶段分别进行消融实验，因此无法准确量化每一项优化对最终性能提升的独立贡献。</p><h3 id="GPU-执行时间尚未直接测量">GPU 执行时间尚未直接测量</h3><p>现有测试主要基于帧间隔与 JavaScript 回调耗时，尚未通过 GPU Timer Query 等机制独立测量 GPU 执行时间。</p><p>后续可以在设备支持的情况下，使用 <code>EXT_disjoint_timer_query_webgl2</code> 等扩展进一步分析渲染管线内部的实际成本。</p><h3 id="跨设备测试仍需补充">跨设备测试仍需补充</h3><p>本次基准测试集中于 Safari 桌面环境，尚未对 Chrome、iOS 真机及其他 GPU 架构进行完整的性能回归测试。</p><p>移动端的实际表现、功耗及持续运行时的热管理情况仍有待验证。</p><h3 id="输入事件存在测试差异">输入事件存在测试差异</h3><p>转场测试使用脚本合成的滚动手势，与真实触控板或触摸屏产生的输入事件并不完全一致。</p><p>后续应补充真实交互测试，并进一步记录 P95、P99 帧时间及长帧比例，以更准确地评价动画流畅度。</p><h2 id="10-总结">10 / 总结</h2><p>本次优化并非简单地将 Canvas 2D 替换为 WebGL2，而是对整个实时动画渲染管线进行了一次针对性的调整。</p><p>从低频视觉效果的分辨率分级，到几何数据的批量提交，再到片元着色器中的多层透明度计算，以及跨场景纹理缓存和资源生命周期管理，每个环节都围绕同一个目标展开：在尽可能保留原有视觉效果的前提下，降低实时渲染成本。</p><p>最终，在相同测试设备与窗口条件下，Safari 的开场动画由约 2 FPS 提升至 60 FPS，转场及主页首屏的平均帧率也基本达到 60 FPS。</p><p>这次实践说明，对于复杂的 Web 实时动画，性能优化不应仅停留在减少元素数量、降低分辨率或简化视觉效果的层面。</p><p>当原有绘制模型已经成为性能瓶颈时，重新组织渲染架构、合理分配 CPU 与 GPU 的工作，并控制渲染资源的生命周期，往往比继续在原有架构上进行局部优化更具价值。</p><p>视觉复杂度与运行流畅度并不必然矛盾。关键在于，是否为这些视觉效果选择了合适的实现方式。</p><h2 id="参考资料">参考资料</h2><ol>
+<li><a href="https://www.schiener.io/2024-08-02/canvas-willreadfrequently">Slow HTML Canvas Performance? Understanding Chrome's willReadFrequently Attribute</a></li>
+<li><a href="https://bugs.webkit.org/show_bug.cgi?id=236173">WebKit Bugzilla — Bug 236173</a></li>
+<li><a href="https://bugs.webkit.org/show_bug.cgi?id=265038">WebKit Bugzilla — Bug 265038</a></li>
+<li><a href="https://bugs.webkit.org/show_bug.cgi?id=315417">WebKit Bugzilla — Bug 315417</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/getContext">MDN Web Docs — HTMLCanvasElement.getContext()</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices">MDN Web Docs — WebGL Best Practices</a></li>
+</ol><p><em>本文基于项目实际迭代记录及已有性能测试数据整理。代码开发与性能优化由 GPT 辅助完成。相关测试结论仅适用于文中所述环境，不代表所有 WebKit 设备上的实际表现。</em></p></article><div class="spread tail"><a href="https://kangjs.cc/safari-opening/">原文与评论 ↗</a><a href="latest.html">全部文章 ↗</a></div><nav class="turn"><a href="trapped.html"><small>← 上一篇</small>我不该被困在这里</a><a data-original="true" href="https://kangjs.cc/wuxiangren/"><small>下一篇 →</small>《无相人》</a></nav></div>
+ <aside class="rail"><details open><summary>文章目录</summary><a href="#01-项目背景">01 / 项目背景</a><a href="#02-原始渲染架构与性能瓶颈">02 / 原始渲染架构与性能瓶颈</a><a href="#2.1-高密度实时绘制">2.1 高密度实时绘制</a><a href="#2.2-Canvas-上下文配置">2.2 Canvas 上下文配置</a><a href="#2.3-WebKit-的-Canvas-性能特征">2.3 WebKit 的 Canvas 性能特征</a><a href="#03-第一阶段：优化-Canvas-2D-绘制管线">03 / 第一阶段：优化 Canvas 2D 绘制管线</a><a href="#3.1-分辨率分级">3.1 分辨率分级</a><a href="#3.2-路径复用">3.2 路径复用</a><a href="#3.3-字符绘制与可见性裁剪">3.3 字符绘制与可见性裁剪</a><a href="#04-第二阶段：迁移至-WebGL2-渲染架构">04 / 第二阶段：迁移至 WebGL2 渲染架构</a><a href="#4.1-从即时绘制到批量几何提交">4.1 从即时绘制到批量几何提交</a><a href="#4.2-基于-Fragment-Shader-的多层描边合成">4.2 基于 Fragment Shader 的多层描边合成</a><a href="#4.3-多分辨率-Framebuffer-渲染">4.3 多分辨率 Framebuffer 渲染</a><a href="#05-第三阶段：跨场景画布复用">05 / 第三阶段：跨场景画布复用</a><a href="#5.1-退场帧纹理缓存">5.1 退场帧纹理缓存</a><a href="#5.2-DOM-图层与-GPU-画布的合成">5.2 DOM 图层与 GPU 画布的合成</a><a href="#06-兼容性与异常回退">06 / 兼容性与异常回退</a><a href="#07-性能基准测试">07 / 性能基准测试</a><a href="#7.1-测试环境">7.1 测试环境</a><a href="#7.2-测试结果">7.2 测试结果</a><a href="#7.3-帧预算分析">7.3 帧预算分析</a><a href="#08-性能收益与资源开销">08 / 性能收益与资源开销</a><a href="#09-测试局限与后续优化方向">09 / 测试局限与后续优化方向</a><a href="#优化贡献尚未独立量化">优化贡献尚未独立量化</a><a href="#GPU-执行时间尚未直接测量">GPU 执行时间尚未直接测量</a><a href="#跨设备测试仍需补充">跨设备测试仍需补充</a><a href="#输入事件存在测试差异">输入事件存在测试差异</a><a href="#10-总结">10 / 总结</a><a href="#参考资料">参考资料</a></details><a href="#top">回到页首 ↑</a></aside></main><button class="leave">退出专注</button><footer><div class="wrap"><div class="bottom"><a href="./" class="brand" aria-label="裕野馆藏首页"><span>YUYE</span><b>裕<br>野</b></a><section><h3>阅读</h3><a href="latest.html">全部文章</a><a href="categories.html">分卷 · 分类</a><a href="tags.html">题签 · 标签</a><a href="archives.html">年表 · 归档</a><a href="wiki.html">拾句</a></section><section><h3>往来</h3><a href="about.html">自序</a><a href="friends.html">友链</a><a href="https://kangjs.cc/about/#comments">留言板 ↗</a><a href="settings.html">阅读设置</a></section><section><h3>作品</h3><a href="album.html">影集</a><a href="https://kangjs.cc/#play">游叙 ↗</a><a href="https://kangjs.cc/#portfolio">作品集 ↗</a><a href="https://kangjs.cc/blog/">原博客 ↗</a></section></div>
+<div class="end spread"><small>© 裕野 · 2022–2026　<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></small><a href="#top">回到顶部 ↑</a></div></div></footer></body></html>

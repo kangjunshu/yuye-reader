@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>绣见北疆：从一页题录到四月十八 · 裕野</title><link rel="stylesheet" href="style.css?v=10"><script src="data.js?v=10" defer></script><script src="site.js?v=10" defer></script></head>
+<body id="top" style="--ink:#296156"><div class="top"><div class="wrap bar"><a href="./" class="brand" aria-label="裕野馆藏首页"><span>YUYE</span><b>裕<br>野</b></a><nav><a href="latest.html">最新</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a></nav><div class="actions"><button class="find" aria-label="搜索文章"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button class="menu" aria-label="展开菜单"><svg viewBox="0 0 24 24"><path d="M2 6H22M2 12H22M2 18H22"/></svg></button></div></div></div>
+<dialog id="drawer"><div class="spread"><a href="./" class="brand" aria-label="裕野馆藏首页"><span>YUYE</span><b>裕<br>野</b></a><button class="close" aria-label="关闭">×</button></div><nav><a href="latest.html">最新</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a><a href="about.html">自序</a><a href="friends.html">友链</a><a href="settings.html">设置</a></nav><div class="pair"><button class="lucky">随阅</button><a href="https://kangjs.cc/#portfolio">主页 ↗</a></div><div class="inMenu"><h3>最近发布</h3><a href="hexo.html">从 Hexo 到独立服务器，近五年的折腾</a><a href="trapped.html">我不该被困在这里</a><a href="safari.html">从 2 FPS 到 60 FPS：Safari 开场优化</a><a data-original="true" href="https://kangjs.cc/wuxiangren/">《无相人》</a><a href="encounter.html">如果我们不曾相遇</a></div></dialog>
+<dialog id="search"><div class="spread"><h2>搜索馆藏</h2><button class="close" aria-label="关闭">×</button></div><input id="q" type="search" placeholder="标题、摘要、分类或年份" aria-label="搜索馆藏"><div id="results"></div></dialog>
+<dialog id="viewer"><button class="close" aria-label="关闭图片">×</button><img alt=""><div class="spread"><button class="prev" aria-label="上一张">←</button><span></span><button class="zoom">放大</button><button class="next" aria-label="下一张">→</button></div></dialog><div id="progress"></div><main class="wrap reading "><div class="column"><header><h1><span>绣见北疆：从一页题录到四月十八</span></h1>
+ <div class="byline"><a class="chip" href="categories.html#Notes">Notes</a><a href="about.html">裕野</a><time>2026-12-24</time><a class="chip" href="tags.html#%E9%94%A1%E4%BC%AF%E6%97%8F">锡伯族</a><a class="chip" href="tags.html#%E6%8A%80%E6%9C%AF%E6%89%8B%E8%AE%B0">技术手记</a></div>
+ <p></p><div class="readingTools"><button class="smaller" aria-label="减小字号">A−</button><button class="larger" aria-label="增大字号">A＋</button><button class="focus">专注阅读</button><button class="copy">复制链接</button></div></header>
+ <article><p>做「绣见北疆」的英文文献整理时，我跟语音输入较了好几次劲。</p>
+<p>我说锡伯，它打成细胞。后来检索结果里真的混进了医学论文。碰见这种，我扫一眼题名就知道出了什么事。让我有点后怕的，反倒是另一篇从标题到摘要都在认真讲刺绣的论文。</p>
+<p>它讲的是苗绣。本地模型试跑的时候，把它放进了我准备优先读的那一摞。</p>
+<h2 id="一台电脑，一张总表">一台电脑，一张总表</h2><p>我在组里负责英文文献这部分。面对几千条候选资料，我最先想做的事，是让下一次打开电脑的自己知道，昨天到底读到了哪儿。</p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>这次用到的东西</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>设备</td>
+<td>MacBook Pro，M5 Pro，48 GB 统一内存</td>
+</tr>
+<tr>
+<td>本地推理</td>
+<td>Ollama 和 Qwen3-30B-A3B</td>
+</tr>
+<tr>
+<td>批处理</td>
+<td>Python、SQLite、CSV</td>
+</tr>
+<tr>
+<td>交付</td>
+<td>42 个字段的总表、BibTeX 和 RIS 题录</td>
+</tr>
+<tr>
+<td>管理与复核</td>
+<td>Zotero、PDF 原件、RDF 导出记录</td>
+</tr>
+</tbody></table></div>
+<p>12 月 16 日先试了 3 篇，改过筛选规则，再拿 8 篇走了一遍导出。后来有一批去重后排进队列的 PDF 共 1,359 份。我留着的一条进度记录是 111 / 1,359，当时失败数为 0。这个分母只管那一批文件。最后能写进综述的文献，要等读过原文才知道。</p>
+<p>我把查表、读文件、算指纹这些活交给 Python。最吃内存的一步，是在本机把模型载进来，带着一段段摘要做判断。48 GB 统一内存是我这次用的配置。只想整理题录、跑去重或导入 Zotero，普通电脑也能做。换一台机器复现，可以先把模型换小，拿同一组样本比一遍误判。</p>
+<h2 id="先给苗绣找个位置">先给苗绣找个位置</h2><p>第一次给模型的条件里，「刺绣」这两个字分量太重。我后来把问题拆开了。论文写的是谁？作者看过什么材料？如果要拿它来解释一件锡伯族绣品，究竟有哪一句原文能撑得住？</p>
+<p>一篇苗绣田野调查，或许能教我怎么设计访谈。真要写察布查尔一件绣品的来历，还得回头找那件东西自己的记录。</p>
+<section aria-label="文献筛选交互演示" class="stitch-lab">
+<strong>一条题录，往哪儿放？</strong>
+<p>下面是四个模拟样本。点一下，看看我为什么留下它。</p>
+<div class="samples"><button aria-pressed="true">锡伯族刺绣</button><button>苗绣</button><button>细胞</button><button>扫描件</button></div>
+<div class="decision"><b>核心候选</b><p>摘要明确讨论察布查尔锡伯族绣品的针法。下一步要看实物图与访谈出处。</p></div>
+</section>
+
+
+<h2 id="脚本怎么跑完一批">脚本怎么跑完一批</h2><p>我把那次的流程缩成了一个可以单独跑的小例子。它从已有的题录 CSV 开始，刻意省掉了下载、PDF 解析和定时自检，方便看清每一步。下面这段负责调用本机模型。</p>
+<pre><span class="line">data = json.<span class="title function_ invoke__">dumps</span>(<span class="built_in">dict</span>(</span><br/><span class="line">    model=MODEL, stream=<span class="literal">False</span>, <span class="built_in">format</span>=<span class="string">"json"</span>,</span><br/><span class="line">    system=RULE, prompt=text</span><br/><span class="line">)).<span class="title function_ invoke__">encode</span>()</span><br/><span class="line">req = Request(<span class="string">"http://127.0.0.1:11434/api/generate"</span>,</span><br/><span class="line">              data, {<span class="string">"Content-Type"</span>: <span class="string">"application/json"</span>})</span><br/><span class="line"><span class="keyword">with</span> urlopen(req, timeout=<span class="number">180</span>) <span class="keyword">as</span> res:</span><br/><span class="line">    obj = json.<span class="title function_ invoke__">loads</span>(json.<span class="title function_ invoke__">load</span>(res)[<span class="string">"response"</span>])</span><br/></pre>
+<p>我给模型留了两个格子。一个填判断，一个抄下支持判断的原文。脚本拿后者回输入里逐字找，找不到就退回待核。能找到，也只说明这几个字确实出现过。它有没有断章取义，还得人看。</p>
+<p>最早我只关心能不能跑快一点。真让它跑一晚上，最怕的变成了，早上醒来一看，昨天已经跑过的部分又从头开始了。</p>
+<pre><span class="line">key = hashlib.<span class="title function_ invoke__">sha256</span>(</span><br/><span class="line">    json.<span class="title function_ invoke__">dumps</span>([MODEL, RULE, text]).<span class="title function_ invoke__">encode</span>()</span><br/><span class="line">).<span class="title function_ invoke__">hexdigest</span>()</span><br/><span class="line">hit = db.<span class="title function_ invoke__">execute</span>(</span><br/><span class="line">    <span class="string">"SELECT label,evidence FROM review WHERE id=?"</span>,</span><br/><span class="line">    (key,)</span><br/><span class="line">).<span class="title function_ invoke__">fetchone</span>()</span><br/></pre>
+<p>这个键里有模型名、规则和实际送进去的文字。三者相同才复用 SQLite 里的结果。像苗绣那次，规则改了，旧判断就得重做。失败的请求单独记下，下一轮再试。</p>
+<p>这里有个容易混淆的地方。两份 PDF 内容完全相同，可以只让模型读一次；一篇文章有扫描版和文字版，文件指纹却很可能不同。前者是文件查重，后者得回到题录。我的原件都留着。</p>
+<h2 id="从-CSV-到-Zotero">从 CSV 到 Zotero</h2><p>总表里我最常来回看的几列，是原始文件、题名、作者、年份、DOI、相关性、判断依据和复核状态。拿到书和地方志，还要留意卷册与版本。同一书名底下，可能恰好藏着两份我都需要的材料。</p>
+<ol>
+<li>先挑几条题录导出。BibTeX 和 RIS 选一种，在 Zotero 里打开「文件 → 导入」，选对应文件。我会先放进一个独立分类，方便检查。</li>
+<li>对照原件看作者有没有被拆错、中文题名是否完整、年份对不对。题录进库以后，还要单独检查附件能否打开。</li>
+<li>在「重复条目」里核对版本，确认同一条再合并。我也用导出的 Zotero RDF 对照过 PDF 清单。父分类和子分类里能同时看到的同一个条目，只计一次。</li>
+</ol>
+<h3 id="自己跑一遍">自己跑一遍</h3><p><a href="https://kangjs.cc/sibe/screen.py"><span class="md-link-icon ui-icon"></span>下载 Python 示例</a>　·　<a href="https://kangjs.cc/sibe/papers.csv"><span class="md-link-icon ui-icon"></span>下载四条模拟题录</a></p>
+<p>把两个文件放在同一个空文件夹里。需要 Python 3 和运行中的 Ollama，模型名以自己机器上 <code>ollama list</code> 的结果为准。脚本只用 Python 标准库。</p>
+<pre><span class="line"><span class="built_in">export</span> OLLAMA_MODEL=qwen3:30b-a3b</span><br/><span class="line">python3 screen.py papers.csv</span><br/></pre>
+<p>每次都会新建一个以 review- 开头的目录，里面有判断表和 RIS。默认的 RIS 是空的。读过原文、核准信息后，在输入表副本里给确认要收录的期刊文章填上 <code>approved=1</code> 和 <code>type=journal</code>，再跑一次。这个简版只导出期刊题录，不会改动 Zotero 库。模拟数据不要混进正式文献。</p>
+<h2 id="四月十八">四月十八</h2><p>资料里有一行字，我每回看到都会多停一下。官兵及眷属。</p>
+<p>据中国非物质文化遗产网的项目记录，乾隆二十九年，也就是 1764 年，农历四月十八，四千余名锡伯族官兵及眷属从盛京出发，前往伊犁屯垦戍边。今天，锡伯族西迁节依然记着这个日子。</p>
+<p>学播音的人拿到这么一句话，大概要先圈出年代、地点和人数。我试着读了一遍，发现自己很容易把「及眷属」三个字轻轻带过去。前面的数字读稳了，后面的地名也没读错，一句话就算交代完了。</p>
+<p>可那三个字里有多少人啊。</p>
+<p>做刺绣课题，起初我很想尽快攒够一整套好看的纹样。现在再打开一张绣品照片，我会先往下翻，看看图注里有没有写，谁绣的，在哪儿采集的，原来是给谁用的。有时候只剩下一个文件名，点回去，原网页也打不开了。</p>
+<p>我没有办法凭一张花纹的照片，认定它就跟两百多年前的西迁有关。恰好因为不知道，才更想把来处记好。下一次有人接过这张图，至少还能顺着我留的一行字，回去找一找。</p>
+<p>这是我整理西迁节资料时，给自己的一个小小的交代。</p>
+<hr/>
+<p>资料与工具　<a href="https://www.ihchina.cn/project_details/14945.html"><span class="md-link-icon ui-icon"></span>锡伯族西迁节</a> · <a href="https://www.xjcbcr.gov.cn/xjcbcr/c114038/202411/45825005413d448d9e7a96cdae202e81.shtml"><span class="md-link-icon ui-icon"></span>察布查尔县非遗项目</a> · <a href="https://docs.ollama.com/api/generate"><span class="md-link-icon ui-icon"></span>Ollama 接口</a> · <a href="https://www.zotero.org/support/kb/importing_standardized_formats"><span class="md-link-icon ui-icon"></span>Zotero 导入</a> · <a href="https://www.zotero.org/support/duplicate_detection"><span class="md-link-icon ui-icon"></span>重复条目</a></p>
+</article><div class="spread tail"><a href="https://kangjs.cc/sibe/">原文与评论 ↗</a><a href="latest.html">全部文章 ↗</a></div><nav class="turn"><a href="changan.html"><small>← 上一篇</small>在长安，等你下课</a><a href="galgame.html"><small>下一篇 →</small>灯亮之前，我做了三部校园 Galgame</a></nav></div>
+ <aside class="rail"><details open><summary>文章目录</summary><a href="#一台电脑，一张总表">一台电脑，一张总表</a><a href="#先给苗绣找个位置">先给苗绣找个位置</a><a href="#脚本怎么跑完一批">脚本怎么跑完一批</a><a href="#从-CSV-到-Zotero">从 CSV 到 Zotero</a><a href="#自己跑一遍">自己跑一遍</a><a href="#四月十八">四月十八</a></details><a href="#top">回到页首 ↑</a></aside></main><button class="leave">退出专注</button><script defer src="stitch.js"></script><footer><div class="wrap"><div class="bottom"><a href="./" class="brand" aria-label="裕野馆藏首页"><span>YUYE</span><b>裕<br>野</b></a><section><h3>阅读</h3><a href="latest.html">全部文章</a><a href="categories.html">分卷 · 分类</a><a href="tags.html">题签 · 标签</a><a href="archives.html">年表 · 归档</a><a href="wiki.html">拾句</a></section><section><h3>往来</h3><a href="about.html">自序</a><a href="friends.html">友链</a><a href="https://kangjs.cc/about/#comments">留言板 ↗</a><a href="settings.html">阅读设置</a></section><section><h3>作品</h3><a href="album.html">影集</a><a href="https://kangjs.cc/#play">游叙 ↗</a><a href="https://kangjs.cc/#portfolio">作品集 ↗</a><a href="https://kangjs.cc/blog/">原博客 ↗</a></section></div>
+<div class="end spread"><small>© 裕野 · 2022–2026　<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></small><a href="#top">回到顶部 ↑</a></div></div></footer></body></html>
