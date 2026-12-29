@@ -245,13 +245,43 @@ function adjust(d){setSize(parseFloat(getComputedStyle($('article,.sample')).fon
 bind('.larger',()=>adjust(1));bind('.smaller',()=>adjust(-1));bind('.reset',()=>setSize(0))
 if($('.reading')){
  const read=$('.reading'),art=$('article')
+ const meta=$('.byline',read),tools=$('.readingTools',read)
+ const toggle=document.createElement('button')
+ toggle.type='button'
+ toggle.className='toolsToggle'
+ toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>设置'
+ tools.id="reading-options"
+ tools.setAttribute('role','group')
+ tools.setAttribute('aria-label','阅读操作')
+ toggle.setAttribute('aria-controls',tools.id)
+ meta.append(toggle)
+ function expandTools(open){
+  tools.hidden=!open
+  tools.classList.toggle("expanded",open)
+  toggle.setAttribute('aria-expanded',String(open))
+ }
+ expandTools(false)
+ toggle.onclick=()=>expandTools(tools.hidden)
+ $('header',read).addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!tools.hidden){
+   expandTools(false)
+   toggle.focus()
+  }
+ })
  if($('.rail summary').textContent==='文章目录'){
   const toc=$('.rail details').cloneNode(true)
   read.classList.add('has-jump');toc.open=false;toc.className='jump';$('header',read).append(toc)
  }
  function focus(on){
   document.body.classList.toggle('focused',on)
-  if(on)scrollTo(0,0);else $('header',read).scrollIntoView()
+  expandTools(false)
+  if(on){
+   scrollTo(0,0)
+   $('.leave').focus({preventScroll:true})
+  }else{
+   $('header',read).scrollIntoView()
+   toggle.focus({preventScroll:true})
+  }
  }
  bind('.focus',()=>focus(true));bind('.leave',()=>focus(false))
  const handheld=matchMedia('(max-width:800px)')

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>裕野博客主题使用规范 · 裕野</title><link rel="stylesheet" href="style.css?v=20"><script src="data.js?v=20" defer></script><script src="site.js?v=20" defer></script><link rel="stylesheet" href="theme.css?v=21"><script defer src="theme.js?v=21"></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>裕野博客主题使用规范 · 裕野</title><link rel="stylesheet" href="style.css?v=23"><script src="data.js?v=20" defer></script><script src="site.js?v=20" defer></script><link rel="stylesheet" href="theme.css?v=21"><script defer src="theme.js?v=21"></script></head>
 <body id="top" style="--ink:#382f66"><div class="top"><div class="wrap bar"><a href="./" class="brand" aria-label="裕野博客首页"><span>YUYE</span></a><nav><a href="latest.html">最新</a><a href="shelf.html">书架</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a></nav><div class="actions"><button class="find" aria-label="搜索文章"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button class="menu" aria-label="展开菜单"><svg viewBox="0 0 24 24"><path d="M2 6H22M2 12H22M2 18H22"/></svg></button></div></div></div>
 <dialog id="drawer" aria-label="菜单"><span tabindex="-1" autofocus style="position:absolute;outline:none"></span><div class="spread"><a href="./" class="brand" aria-label="裕野博客首页"><span>YUYE</span></a><button class="close" aria-label="关闭">×</button></div><nav><a href="latest.html">最新</a><a href="shelf.html">书架</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a><a href="about.html">自序</a><a href="friends.html">友链</a><a href="settings.html">设置</a></nav><div class="pair"><button class="lucky">随阅</button><a href="https://kangjs.cc/#portfolio">主页</a></div><div class="inMenu"><h3>最近发布</h3><a href="hexo.html">从 Hexo 到独立服务器，近五年的折腾</a><a href="trapped.html">我不该被困在这里</a><a href="safari.html">从 2 FPS 到 60 FPS：Safari 开场优化</a><a href="wuxiangren.html">《无相人》</a><a href="encounter.html">如果我们不曾相遇</a></div></dialog>
 <dialog id="search"><div class="spread"><h2>搜索文章</h2><button class="close" aria-label="关闭">×</button></div><input autofocus id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜索标题、关键词或年份" aria-label="搜索文章"><p id="matches" aria-live="polite"></p><div id="results"></div></dialog>
@@ -159,9 +159,9 @@
 <a class="spec-back" href="#contents">返回规范目录</a></section>
 <section id="part-11"><h2>11　设计基准与响应式排版</h2>
 <p>以下为当前 style.css 的实现值。改主题先查变量和媒体查询，再查文件末尾覆盖规则。数字用来复核现有样式，不要在每篇文章里写一份固定尺寸。</p>
-<p><strong>底纸和文字</strong>　全站底色由 <code>--page</code> 控制，当前为 <code>rgb(251,249.5,246.5)</code>，常见浏览器取整为 #FBFAF7。正文 #232125，常用分隔线 <code>--rule</code> 为 #DEDEDB。正文沿用 IBM Plex Sans、Yuye Text SC 和系统中文后备字体。窄体 Tall 留给品牌标识。正文不额外加载装饰字体。</p>
+<p><strong>底纸和文字</strong>　全站底色由 <code>--page</code> 控制，当前为 <code>#FBFAF8</code>。正文 #1F1E1D，界面文字 #232125，常用分隔线 <code>--rule</code> 为 #DEDEDB。正文沿用 IBM Plex Sans、Yuye Text SC 和系统中文后备字体。窄体 Tall 留给品牌标识。正文不额外加载装饰字体。</p>
 <p><strong>标题字号</strong>　大屏 h1 在 31 至 54 像素间随视口变化，带图主标题字重 400，行高 1.22。视口不超过 600 像素时文章 h1 为 29 像素，正文 h2 从 26 调到 22 像素。h3 为 20 像素。h2 与 h3 字重 500，上下外边距分别为 1.8em 和 0.8em。不得为了借用字号而改变标题层级。</p>
-<p><strong>正文节奏</strong>　默认字号 19 像素，600 像素及以下为 17 像素，用户可以调整到 15 至 26 像素。行高 1.82，段后距 1.1em，插图上下各 1.6em。新增组件应继承正文字号，检查最大字号时的换行。图注 15 像素，图文间距 7 像素。</p>
+<p><strong>正文节奏</strong>　默认字号 19.25 像素，600 像素及以下为 17.25 像素，用户可以调整到 15 至 26 像素。行高 1.77，正文段落和列表字距 −0.008em，代码保持常规字距，段后距 1.06em，插图上下各 1.6em。新增组件应继承正文字号，检查最大字号时的换行。图注 15 像素，图文间距 7 像素。</p>
 <p><strong>版心</strong>　大屏正文列上限 810 像素，目录另列。800 像素及以下改为单列，专注模式版心上限 760 像素。沿用 wrap 和 column，不在正文里再嵌套一层 wrap。图、段落、表格共用左边界，横向滚动限制在代码或表格内部。</p>
 <p><strong>操作</strong>　普通文字链接用下划线或主题色。方框按钮不加装饰箭头，首页轮播前后键保留方向。键盘焦点必须看得见。动画遵守减少动态效果偏好，只在必要时运行。手机不增加常驻阅读条，进入专注后必须仍能退出。</p>
 <a class="spec-back" href="#contents">返回规范目录</a></section>
@@ -179,7 +179,7 @@
   &lt;button class=&quot;focus&quot;&gt;专注阅读&lt;/button&gt;
   &lt;button class=&quot;copy&quot;&gt;复制链接&lt;/button&gt;
 &lt;/div&gt;</code></pre></div>
-<p>两排都使用 1 像素边框、上下 2 像素和左右 7 像素内边距、1.45 行高。760 像素及以下字号为 13 像素，其他为 14 像素。单个控件约高 25 或 26 像素。列间距 6 像素，两排间距 10 像素。允许整枚标签换行，不硬锁整排高度。按钮的透明触控扩展区需保留。不要把同名按钮复制到文末。</p>
+<p>保留这两个容器。site.js 自动在最后一枚题签右侧加入「设置」，初始收起 readingTools。点击展开后才显示四项操作，再点一次或在栏内按 Esc 收起。手机文章目录独立显示。分卷保留实心底，署名、日期和题签使用轻量文字与圆点分隔。760 像素及以下字号为 13 像素，其他为 14 像素。设置入口至少高 42 像素。允许整枚标签换行。不要把按钮复制到文末。</p>
 <a class="spec-back" href="#contents">返回规范目录</a></section>
 <section id="part-13"><h2>13　封面、套印与书架</h2>
 <p><strong>选色</strong>　每篇选一个深色，兼作链接、标签、标题底与封面墨色。沿用已有色样可从紫 #382F66、暖棕 #82442E、蓝 #2C4473、深绿 #174F4E 中选。验收时同时看白字压深底、深字压纸面两种组合。正文保持墨黑，主题色不要整段涂满。</p>
@@ -246,7 +246,7 @@
 <a class="spec-back" href="#contents">返回规范目录</a></section>
 <section id="part-17"><h2>17　发布前验收与 AI 交接</h2>
 <p><strong>内容</strong>　核对署名、日期、原稿、引文、素材授权和敏感信息。逐一确认占位文字已替换。AI 不得把排版示例当作个人经历，也不能按截图猜出未提供的正文。若只调整主题，保留文章原文和原图。</p>
-<p><strong>结构</strong>　每篇一个主标题，章节有稳定目标，目录可返回，脚注能往返。检查两排工具、图片说明、表头与代码复制。留言路径指向本篇。新文章从首页或索引可到达，浏览器返回后仍能找到原位置。</p>
+<p><strong>结构</strong>　每篇一个主标题，章节有稳定目标，目录可返回，脚注能往返。检查设置展开和收起、图片说明、表头与代码复制。留言路径指向本篇。新文章从首页或索引可到达，浏览器返回后仍能找到原位置。</p>
 <p><strong>显示与输入</strong>　分别在 320、390、768 和 1360 像素宽度检查。切换最小与最大字号后没有整页横向滚动。用键盘 Tab、Enter、Esc 和触屏验证菜单、灯箱与专注退出。查看浅图、暗图、线描图、原色与印刷效果。减少动态效果下仍可操作。注明模拟浏览器和真机的区别。</p>
 <p><strong>仓库</strong>　在仓库根目录依次运行下列命令。第一条会重建手册，第二条检查生成结果和站内引用。自动检查无法判断配图是否好看、文字是否准确或评论是否串页。发布与回退另见<a href="guide.html#maintain">维护手册</a>。</p>
 <div class="snippet"><div>BASH<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>python3 handbook.py

@@ -30,7 +30,7 @@ latest.html 是全部文章，shelf.html 是书架，categories.html 是分卷�
 
 第二步，选结构相近的文章复制。照片封面可参考 trapped.html，线描封面可参考 hexo.html。逐项替换页面 title、h1、主题色、封面与替代文字、分卷、署名、日期、标签、正文、图注和章节锚点。检查旧文残留的脚本、音频、跳转和图片。站内链接用相对路径，文件名大小写完全一致。
 
-第三步，保留 column 中的 header、article 和侧栏 rail。每个章节用唯一 id，目录链接逐条对应。手机目录由 site.js 从侧栏复制，无需再写一份。byline 紧接 readingTools，副标题放在两排之后。按钮与标签共用字号、内边距和行高，手机两排相距 10 像素。较长标签允许换行，不能裁字。
+第三步，保留 column 中的 header、article 和侧栏 rail。每个章节用唯一 id，目录链接逐条对应。手机目录由 site.js 从侧栏复制，无需再写一份。byline 后紧接 readingTools，副标题放在两者之后。脚本在题签右侧加入「设置」，点击后展开操作栏。保留这两个容器，不要手动再加设置按钮。较长标签允许换行，不能裁字。
 
 第四步，在 data.js 的 posts 数组按日期降序添加记录。字段为 n、u、title、date、tags、img、cat、desc、color。日期用 YYYY-MM-DD，tags 为字符串数组，color 用六位十六进制，img 为站内图片路径或空字符串。以现有记录为模板，保留合法 JSON 字面量和 covers 数组。只在确定需要首页推荐时修改 covers，并同步首张静态图、标题、链接和页数。
 
