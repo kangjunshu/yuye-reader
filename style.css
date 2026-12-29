@@ -529,9 +529,10 @@ article a.trackLink img{width:68px;height:68px;object-fit:cover;cursor:pointer}
 .years :is(a,button,span){text-decoration:none}
 .years.wrapped :is([aria-current],[aria-pressed=true]){box-shadow:none;text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px}
 .contentsOpen{display:none}
-#contents{margin:0 0 0 auto;inset:0;width:min(88vw,390px);max-width:none;height:100dvh;max-height:none;border:0;padding:0 var(--gutter);overflow:hidden}
+#contents{margin:0;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;padding:0 var(--gutter);overflow:hidden}
 #contents[open]{display:flex;flex-direction:column}
-#contents::backdrop{background:rgb(21 19 28 / .25)}
+#contents::backdrop{background:transparent}
+#contents-title:focus{outline:none}
 #contents nav{overflow:auto;overscroll-behavior:contain;padding:10px 0 max(24px,env(safe-area-inset-bottom))}
 #contents nav a{display:block;text-wrap:balance;line-height:1.55;font-size:16px;font-weight:450;padding:14px 0;text-decoration:none;border-bottom:1px solid var(--rule)}
 #contents nav a[aria-current]{font-weight:500;color:var(--ink)}
@@ -554,3 +555,21 @@ dialog .close svg{width:20px;height:20px;display:block;stroke-linecap:round;poin
  .contentsOpen svg{width:19px;height:19px}
  .column header .byline{padding-block:8.5px}
 }
+
+/* Keep contrast on browsers without backdrop blur. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .top,:is(#drawer,#search,#contents)>.spread{
+  background:rgb(252 251 250 / 74%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  backdrop-filter:blur(18px) saturate(135%)
+ }
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+ .top,:is(#drawer,#search,#contents)>.spread{
+  background:var(--page);-webkit-backdrop-filter:none;backdrop-filter:none
+ }
+}
+
+.hero .slides{isolation:isolate}
+.hero .slide.underprint{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hero .underprint .caption{display:none}

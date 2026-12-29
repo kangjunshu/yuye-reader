@@ -124,10 +124,24 @@ if(hero){
   slide.classList.toggle('longTitle',p.title.length>13)
   img.onload=()=>{
    if(id!==serial)return
-   resizePrint?.unobserve($('.slides .print'));$('.slides').replaceChildren(slide);print(pic)
+   const stack=$('.slides',hero),previous=stack.firstElementChild
+   resizePrint?.unobserve($('.print',previous))
+   stack.replaceChildren(slide)
+   print(pic)
    document.body.style.setProperty('--ink',p.color)
    $('output',hero).textContent=String(index+1).padStart(2,'0')+' / '+String(covers.length).padStart(2,'0')
-   if(!low)slide.animate([{transform:'translateX('+d*1.8+'%)'},{transform:'none'}],{duration:310,easing:'ease-out'})
+   if(!low){
+    // Compare the two stationary prints. Only the clipping edge travels.
+    previous.inert=true
+    previous.classList.add('underprint')
+    stack.append(previous)
+    const start=d>0?'inset(0 0 0 100%)':'inset(0 100% 0 0)'
+    const reveal=pic.animate([{clipPath:start},{clipPath:'inset(0 0 0 0)'}],
+      {duration:620,easing:'cubic-bezier(.65,0,.25,1)'})
+    const clear=()=>previous.remove()
+    reveal.finished.then(clear,clear)
+    $('.caption',slide).animate([{opacity:0},{opacity:1}],{duration:260,delay:135,fill:'backwards'})
+   }
   }
   img.onerror=()=>{if(id===serial)index=covers.indexOf($('.caption a').getAttribute('href').replace('.html',''))}
   img.src=p.img
@@ -170,9 +184,6 @@ function panelMotion(d,opening){
  const starts=visible.map(el=>opening?0:Number(getComputedStyle(el).opacity))
  old.forEach(anim=>anim.cancel())
  const surface=fade(d,initial,opening?0:70,opening?340:260)
- if(opening&&d.id==='contents'){
-  frames.push(d.animate([{transform:'translateX(32px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.7,.25,1)'}))
- }
  visible.forEach((el,i)=>{
   const order=Math.min(5,d===drawer?Math.floor(i/2):i)
   fade(el,starts[i],opening?60+36*order:(5-order)*21,opening?300:190)
@@ -333,7 +344,7 @@ if($('.reading')){
   const toc=document.createElement('dialog')
   toc.id='contents'
   toc.setAttribute('aria-labelledby','contents-title')
-  toc.innerHTML='<div class="spread"><h2 id="contents-title">文章目录</h2><button type="button" class="close" aria-label="关闭目录" autofocus>'+cross+'</button></div><nav aria-label="文章章节"></nav>'
+  toc.innerHTML='<div class="spread"><h2 id="contents-title" tabindex="-1" autofocus>文章目录</h2><button type="button" class="close" aria-label="关闭目录">'+cross+'</button></div><nav aria-label="文章章节"></nav>'
   const open=document.createElement('button')
   open.className='contentsOpen'
   open.setAttribute('aria-label','文章目录')
@@ -353,7 +364,6 @@ if($('.reading')){
   $('button',toc).onclick=()=>closePanel(toc)
   toc.oncancel=e=>{e.preventDefault();closePanel(toc)}
   toc.onclick=e=>{
-   if(e.target===toc&&e.clientX<toc.getBoundingClientRect().left)closePanel(toc)
    if(e.target.closest('a'))toc.close()
   }
   const wide=matchMedia('(min-width:801px)')
