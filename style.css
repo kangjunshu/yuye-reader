@@ -313,16 +313,12 @@ footer .end{border-color:#ffffff26}
 footer .bottom{padding-top:clamp(24px,4vw,54px)}
 html:has(dialog[open]){overflow:hidden}
 #drawer,#search{margin:0;position:fixed;inset:0;max-width:none;max-height:none;height:100dvh;width:100%;padding:0 max(var(--gutter),calc((100% - 1080px)/2)) max(26px,env(safe-area-inset-bottom));border:0;outline:none;overscroll-behavior:contain;--ink:var(--menu-ink)}
-#drawer[open],#search[open]{animation:appear .34s ease both}
-#drawer[open].closing,#search[open].closing{animation:appear .26s ease reverse both}
 #drawer>.spread,#search>.spread{height:78px;flex:none}
 #drawer nav{display:grid;grid-template-columns:1fr 1fr;gap:0 8%;margin:clamp(28px,7svh,96px) auto 40px}
-#drawer nav a{font:400 clamp(24px,4.1svh,42px)/1.4 var(--plex),sans-serif;padding:1vh 0;animation:appear .3s ease both;animation-delay:calc(.06s + var(--order)*.036s)}
+#drawer nav a{font:400 clamp(24px,4.1svh,42px)/1.4 var(--plex),sans-serif;padding:1vh 0}
 #drawer .inMenu{display:none}
 #drawer .pair{max-width:440px}
-#drawer[open] .pair{animation:appear .32s .28s both}
 #drawer .close,#search .close{font-size:25px;line-height:1}
-@keyframes appear{from{opacity:0}to{opacity:1}}
 #search[open]{display:flex;flex-direction:column;height:var(--usable,100dvh);top:var(--top,0px);bottom:auto;padding-inline:max(var(--gutter),calc((100% - 750px)/2))}
 #search h2{font-size:22px;font-weight:450}
 #search input{appearance:none;-webkit-appearance:none;margin:5px 0 0;border:0;border-bottom:1px solid #bbb9bf;border-radius:0;background:none;color:inherit;padding:10px 0;font-size:clamp(18px,2.5vw,26px);outline:none;caret-color:#2996eb}
@@ -347,7 +343,6 @@ html:has(dialog[open]){overflow:hidden}
 #drawer button,#search button,.hero button{text-decoration:none}
 #drawer nav a[aria-current=page]{color:#2579b1}
 #drawer .brand{margin-right:auto}
-#drawer[open]>.spread,#search[open]>.spread{animation:appear .25s ease both}
 @media(min-width:901px){.hero .print:has(img[src="bell-hd.webp"]){object-position:65% 32%}}
 .binding strong{font-size:10.1cqw;line-height:1.23;overflow-wrap:anywhere}
 .binding.long strong{font-size:8.8cqw}
@@ -420,7 +415,6 @@ footer .bottom h3{font-weight:500;letter-spacing:.05em}
  footer .bottom .brand{grid-column:1/-1}
  footer .end{flex-wrap:wrap;gap:10px}
 }
-#drawer[open],#search[open],#drawer[open].closing,#search[open].closing,#drawer[open]>.spread,#search[open]>.spread{animation:none}
 #drawer::backdrop,#search::backdrop{background:transparent}
 @media(prefers-reduced-motion:reduce){.leaf{transition:none}}
 .hero .print:has(img[src$="voice.webp"]),.bookcover .print:has(img[src$="voice.webp"]){object-position:50% 40%}
@@ -519,3 +513,23 @@ article a.trackLink img{width:68px;height:68px;object-fit:cover;cursor:pointer}
  .hero+.layout .entry h3{font-size:17px;line-height:1.48;margin:5px 0 0;text-wrap:balance}
  .hero+.layout .entry p,.hero+.layout .entry small span{display:none}
 }
+/* 内页共用书架的页头和筛选栏 */
+.directory .years [aria-current]{color:var(--ink);box-shadow:0 1px var(--ink)}
+.directory .years a:hover{color:var(--ink)}
+.directory .group{margin:0 0 40px}
+.directory .group h2{font-size:21px;font-weight:450;margin-bottom:8px}
+.directory .entry:hover h3{text-decoration:underline}
+.directory .album{margin-top:0}
+.directory .entry>p{display:block;overflow:visible}
+@media(min-width:801px){
+ .directory .album{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .directory .entry>div{display:grid;grid-template-columns:120px 1fr;align-items:baseline}
+ .directory .entry small span{display:none}
+ .directory .entry h3{font-size:18px;margin:0}
+ .hero .caption a,.jacket strong{font-weight:400;-webkit-text-stroke:.018em currentColor}
+}
+.rail details a[aria-current],.jump a[aria-current]{color:var(--ink);font-weight:500}
+.rail details a[aria-current]::before,.jump a[aria-current]::before{content:"";display:inline-block;width:.72em;border-top:1px solid;vertical-align:middle;margin-right:.45em}
+.rail{overscroll-behavior:contain}
+@media(min-width:801px) and (pointer:fine){html{scrollbar-gutter:stable}}
+.directory .group{scroll-margin-top:clamp(230px,28vw,375px)}

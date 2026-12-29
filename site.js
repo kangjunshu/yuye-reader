@@ -149,21 +149,27 @@ function filter(){
  if(!results.childElementCount)results.textContent='没有匹配的文章'
 }
 const drawer=$('#drawer')
-all('#drawer nav a').forEach((a,i)=>a.style.setProperty('--order',i))
+const fades=new WeakMap()
+async function fadePanel(d,to){
+ if(low||!d.animate)return
+ const previous=fades.get(d)
+ const from=(previous||!to)?Number(getComputedStyle(d).opacity):0
+ previous?.cancel()
+ const transition=d.animate([{opacity:from},{opacity:to}],{duration:to?155:120,easing:'ease-out'})
+ fades.set(d,transition)
+ try{await transition.finished}catch{}
+ if(fades.get(d)===transition)fades.delete(d)
+}
 function openPanel(d){
  if(d.open)return
  d.showModal();d.scrollTop=0
- if(!low&&d.animate)d.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})
+ fadePanel(d,1)
 }
 async function closePanel(d){
  if(!d.open||d.classList.contains('closing'))return
  d.classList.add('closing')
- if(!low&&d.id!=='viewer'&&d.animate){
-  const start=getComputedStyle(d).opacity
-  const exit=d.animate([{opacity:start},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'})
-  try{await exit.finished}catch{}
-  d.close();exit.cancel()
- }else d.close()
+ if(d.id!=='viewer')await fadePanel(d,0)
+ d.close()
  d.classList.remove('closing')
 }
 function keyboardSize(){
@@ -176,7 +182,11 @@ window.visualViewport?.addEventListener('resize',keyboardSize)
 window.visualViewport?.addEventListener('scroll',keyboardSize)
 bind('.find',()=>{filter();openPanel(search);query.focus({preventScroll:true});keyboardSize()})
 query.oninput=filter
-query.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)results.querySelector('a')?.click()}
+query.onkeydown=e=>{
+ if(e.isComposing)return
+ if(e.key==='Escape'){e.preventDefault();closePanel(search)}
+ else if(e.key==='Enter')results.querySelector('a')?.click()
+}
 bind('.menu',()=>openPanel(drawer))
 bind('.close',e=>closePanel(e.currentTarget.closest('dialog')))
 for(const d of [drawer,search])d.oncancel=e=>{e.preventDefault();closePanel(d)}
@@ -191,6 +201,33 @@ all('.years button').forEach((b,i)=>b.onclick=()=>{
  history.replaceState({...history.state,yearIndex:i},'')
 
 })
+const directory=$('.directory')
+if(directory&&$('.group',directory)){
+ const groups=all('.group',directory),tabs=all('.years a',directory)
+ function selectGroup(){
+  let id
+  try{id=decodeURIComponent(location.hash.slice(1))}catch{}
+  const selected=groups.find(g=>g.id===id)
+  const links=new Set()
+  for(const group of groups){
+   group.hidden=!!selected&&group!==selected
+   if(!group.hidden)all('.entry',group).forEach(a=>links.add(a.href))
+  }
+  for(const a of tabs){
+   if(decodeURIComponent(a.hash.slice(1))===(selected?.id||'all'))a.setAttribute('aria-current','true')
+   else a.removeAttribute('aria-current')
+  }
+  $('.years output',directory).textContent=directory.classList.contains('excerpts')?all('.group:not([hidden]) .entry',directory).length+' 条':links.size+' 篇'
+ }
+ for(const a of tabs)a.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  if(location.hash!==a.hash)history.pushState(null,'',a.hash)
+  selectGroup()
+ }
+ addEventListener('hashchange',selectGroup)
+ selectGroup()
+}
 const years=all('.years button')
 if(years.length&&history.state?.yearIndex)years[history.state.yearIndex]?.click()
 // Keep the outline around the stepped title, without a line through the text.
@@ -281,6 +318,36 @@ if($('.reading')){
  if($('.rail summary').textContent==='文章目录'){
   const toc=$('.rail details').cloneNode(true)
   read.classList.add('has-jump');toc.open=false;toc.className='jump';$('header',read).append(toc)
+  const rail=$('.rail'),desktop=$('details',rail)
+  const mobile=all('a',toc)
+  const sections=all('a',desktop).map((a,i)=>({
+   a,copy:mobile[i],heading:document.getElementById(decodeURIComponent(a.hash.slice(1)))
+  })).filter(item=>item.heading)
+  let active,frame
+  function syncContents(){
+   frame=0
+   const line=Math.min(180,innerHeight*.25)
+   const next=sections.findLast(item=>item.heading.getBoundingClientRect().top<=line)
+   if(next===active)return
+   if(active)for(const a of [active.a,active.copy])a.removeAttribute('aria-current')
+   active=next
+   if(!active)return
+   for(const a of [active.a,active.copy])a.setAttribute('aria-current','location')
+   reveal()
+  }
+  function reveal(){
+   if(!active||!desktop.open||!rail.clientHeight)return
+   const link=active.a.getBoundingClientRect(),box=rail.getBoundingClientRect()
+   if(link.top<box.top+8||link.bottom>box.bottom-8)
+    rail.scrollTop+=link.top-box.top-rail.clientHeight/2
+  }
+  function queueSync(){if(!frame)frame=requestAnimationFrame(syncContents)}
+  desktop.addEventListener('toggle',reveal)
+  addEventListener('scroll',queueSync,{passive:true})
+  addEventListener('resize',queueSync)
+  addEventListener('pageshow',queueSync)
+  new ResizeObserver(queueSync).observe(art)
+  queueSync()
  }
  function focus(on){
   document.body.classList.toggle('focused',on)
