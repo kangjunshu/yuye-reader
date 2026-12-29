@@ -206,14 +206,14 @@ strong 用于即使快速浏览也不能漏掉的判断，em 表示语气重音�
 
 **选色**　每篇选一个深色，兼作链接、标签、标题底与封面墨色。沿用已有色样可从紫 #382F66、暖棕 #82442E、蓝 #2C4473、深绿 #174F4E 中选。验收时同时看白字压深底、深字压纸面两种组合。正文保持墨黑，主题色不要整段涂满。
 
-**有图**　body 的 --ink、下方 --tone、data.js 中 color 及各列表书封色保持一致。照片封面放在 main 之前。整张封面可点击，右上角的提示放在 span 内。点击只切换印刷层，正文原图不会跟着变。取景先看手机竖屏人脸和主体，再看宽屏裁切。若统一调整 object-position，同步检查容器、原图和生成的 canvas。
+**有图**　body 的 --ink、下方 --tone、data.js 中 color 及各列表书封色保持一致。照片封面放在 main 之前。整张封面可点击，保留按钮的无障碍名称和按下状态，图上不叠加提示。点击只切换印刷层，正文原图不会跟着变。取景先看手机竖屏人脸和主体，再看宽屏裁切。若统一调整 object-position，同步检查容器、原图和生成的 canvas。
 
 ```html
 <div class="bookcover">
   <div class="print" style="--tone:#82442e">
     <img src="photo20.webp" alt="校园楼宇之间的夕阳">
   </div>
-  <button class="restore" aria-pressed="false"><span>点击图片看原图</span></button>
+  <button class="restore" aria-label="显示封面原图" aria-pressed="false"></button>
 </div>
 ```
 

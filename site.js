@@ -237,7 +237,6 @@ if(compact){
 bind('.restore',e=>{
  const button=e.currentTarget
  const on=button.closest('.bookcover').classList.toggle('original')
- $('span',button).textContent=on?'点击图片看印刷效果':'点击图片看原图'
  button.setAttribute('aria-pressed',String(on))
 })
 bind('.copy',async e=>{
