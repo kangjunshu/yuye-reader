@@ -149,27 +149,49 @@ function filter(){
  if(!results.childElementCount)results.textContent='没有匹配的文章'
 }
 const drawer=$('#drawer')
-const fades=new WeakMap()
-async function fadePanel(d,to){
+const cross='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg>'
+for(const button of all('dialog .close'))button.innerHTML=cross
+const transitions=new WeakMap()
+function panelMotion(d,opening){
  if(low||!d.animate)return
- const previous=fades.get(d)
- const from=(previous||!to)?Number(getComputedStyle(d).opacity):0
- previous?.cancel()
- const transition=d.animate([{opacity:from},{opacity:to}],{duration:to?155:120,easing:'ease-out'})
- fades.set(d,transition)
- try{await transition.finished}catch{}
- if(fades.get(d)===transition)fades.delete(d)
+ const old=transitions.get(d)||[]
+ const initial=opening?0:Number(getComputedStyle(d).opacity)
+ const items=all('nav a,.pair,#q,#matches,#results a',d)
+ const frames=[]
+ const fade=(el,from,delay,duration)=>{
+  const anim=el.animate([{opacity:from},{opacity:opening?1:0}],{duration,delay,easing:'ease',fill:opening?'backwards':'both'})
+  frames.push(anim)
+  return anim
+ }
+ const visible=items.filter(el=>{
+  const r=el.getBoundingClientRect()
+  return r.bottom>0&&r.top<innerHeight&&r.height
+ })
+ const starts=visible.map(el=>opening?0:Number(getComputedStyle(el).opacity))
+ old.forEach(anim=>anim.cancel())
+ const surface=fade(d,initial,opening?0:70,opening?340:260)
+ if(opening&&d.id==='contents'){
+  frames.push(d.animate([{transform:'translateX(32px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.7,.25,1)'}))
+ }
+ visible.forEach((el,i)=>{
+  const order=Math.min(5,d===drawer?Math.floor(i/2):i)
+  fade(el,starts[i],opening?60+36*order:(5-order)*21,opening?300:190)
+ })
+ transitions.set(d,frames)
+ return surface.finished.catch(()=>{})
 }
 function openPanel(d){
  if(d.open)return
  d.showModal();d.scrollTop=0
- fadePanel(d,1)
+ panelMotion(d,true)
 }
 async function closePanel(d){
  if(!d.open||d.classList.contains('closing'))return
  d.classList.add('closing')
- if(d.id!=='viewer')await fadePanel(d,0)
+ if(d.id!=='viewer')await panelMotion(d,false)
  d.close()
+ transitions.get(d)?.forEach(anim=>anim.cancel())
+ transitions.delete(d)
  d.classList.remove('closing')
 }
 function keyboardSize(){
@@ -262,20 +284,6 @@ addEventListener('pageshow',resetBook)
 addEventListener('pagehide',resetBook)
 addEventListener('keydown',e=>{if(e.key==='Escape'&&opening)resetBook()})
 bind('.lucky',()=>{const pool=posts.filter(p=>!p.external);location.href=pool[Math.floor(Math.random()*pool.length)].n+'.html'})
-const compact=$('.compact')
-if(compact){
- const setList=on=>{
-  $('.list').classList.toggle('compacted',on)
-  compact.textContent=on?'图文':'列表'
-  compact.setAttribute('aria-pressed',String(on))
- }
- setList(!!history.state?.compact)
- compact.onclick=()=>{
-  const on=!$('.list').classList.contains('compacted')
-  setList(on)
-  history.replaceState({...history.state,compact:on},'')
- }
-}
 bind('.restore',e=>{
  const button=e.currentTarget
  const on=button.closest('.bookcover').classList.toggle('original')
@@ -325,7 +333,7 @@ if($('.reading')){
   const toc=document.createElement('dialog')
   toc.id='contents'
   toc.setAttribute('aria-labelledby','contents-title')
-  toc.innerHTML='<div class="spread"><h2 id="contents-title">文章目录</h2><button type="button" aria-label="关闭目录" autofocus>×</button></div><nav aria-label="文章章节"></nav>'
+  toc.innerHTML='<div class="spread"><h2 id="contents-title">文章目录</h2><button type="button" class="close" aria-label="关闭目录" autofocus>'+cross+'</button></div><nav aria-label="文章章节"></nav>'
   const open=document.createElement('button')
   open.className='contentsOpen'
   open.setAttribute('aria-label','文章目录')
@@ -340,10 +348,12 @@ if($('.reading')){
    const link=$('[aria-current]',toc)
    if(link)link.scrollIntoView({block:'center'})
    else $('nav',toc).scrollTop=0
+   panelMotion(toc,true)
   }
-  $('button',toc).onclick=()=>toc.close()
+  $('button',toc).onclick=()=>closePanel(toc)
+  toc.oncancel=e=>{e.preventDefault();closePanel(toc)}
   toc.onclick=e=>{
-   if(e.target===toc&&e.clientX<toc.getBoundingClientRect().left)toc.close()
+   if(e.target===toc&&e.clientX<toc.getBoundingClientRect().left)closePanel(toc)
    if(e.target.closest('a'))toc.close()
   }
   const wide=matchMedia('(min-width:801px)')
@@ -379,6 +389,7 @@ if($('.reading')){
   new ResizeObserver(queueSync).observe(art)
   queueSync()
  }
+ $('.bar').insertBefore($('.leave'),$('.actions'))
  function focus(on){
   document.body.classList.toggle('focused',on)
   expandTools(false)
