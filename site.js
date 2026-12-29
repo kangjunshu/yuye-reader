@@ -356,7 +356,7 @@ if($('.reading')){
   let active,frame
   function syncContents(){
    frame=0
-   const line=Math.min(180,innerHeight*.25)
+   const line=Math.max(100,Math.min(180,innerHeight*.25))
    const next=sections.findLast(item=>item.heading.getBoundingClientRect().top<=line)
    if(next===active)return
    if(active)for(const a of [active.a,active.copy])a.removeAttribute('aria-current')
