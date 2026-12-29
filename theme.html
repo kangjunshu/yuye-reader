@@ -169,9 +169,8 @@
 <p>顺序为 h1、byline、readingTools、可选副标题。分卷是第一枚实心标签，署名指向自序，日期用 time，题签指向 tags.html 中存在的 id。日期使用发布日。新建标签先补题签页的分组再添加入口。首页与书架显示的点分日期只是一种呈现方式。</p>
 <div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;div class=&quot;byline&quot;&gt;
   &lt;a class=&quot;chip&quot; href=&quot;categories.html#Notes&quot;&gt;Notes&lt;/a&gt;
-  &lt;a href=&quot;about.html&quot;&gt;裕野&lt;/a&gt;
-  &lt;time datetime=&quot;2026-12-27&quot;&gt;2026-12-27&lt;/time&gt;
   &lt;a class=&quot;chip&quot; href=&quot;tags.html#随笔&quot;&gt;随笔&lt;/a&gt;
+  &lt;span class=&quot;credit&quot;&gt;&lt;a href=&quot;about.html&quot;&gt;裕野&lt;/a&gt;&lt;time datetime=&quot;2026-12-27&quot;&gt;2026-12-27&lt;/time&gt;&lt;/span&gt;
 &lt;/div&gt;
 &lt;div class=&quot;readingTools&quot;&gt;
   &lt;button class=&quot;smaller&quot; aria-label=&quot;减小字号&quot;&gt;A−&lt;/button&gt;
@@ -179,30 +178,30 @@
   &lt;button class=&quot;focus&quot;&gt;专注阅读&lt;/button&gt;
   &lt;button class=&quot;copy&quot;&gt;复制链接&lt;/button&gt;
 &lt;/div&gt;</code></pre></div>
-<p>保留这两个容器。site.js 自动在最后一枚题签右侧加入「设置」，初始收起 readingTools。点击展开后才显示四项操作，再点一次或在栏内按 Esc 收起。手机文章目录独立显示。分卷保留实心底，署名、日期和题签使用轻量文字与圆点分隔。760 像素及以下字号为 13 像素，其他为 14 像素。设置入口至少高 42 像素。允许整枚标签换行。不要把按钮复制到文末。</p>
+<p>保留这两个容器。site.js 自动在信息行最右侧加入「设置」，初始收起 readingTools。点击展开后才显示四项操作，再点一次或在栏内按 Esc 收起。手机文章目录独立显示。分卷保留实心底，题签紧跟分卷并使用等高矩形细框。署名和日期放在同一个 credit 里，用圆点分隔，均不加框或底色。760 像素及以下字号为 13 像素，其他为 14 像素。设置入口至少高 42 像素。允许整枚标签换行。不要把按钮复制到文末。</p>
 <a class="spec-back" href="#contents">返回规范目录</a></section>
 <section id="part-13"><h2>13　封面、套印与书架</h2>
 <p><strong>选色</strong>　每篇选一个深色，兼作链接、标签、标题底与封面墨色。沿用已有色样可从紫 #382F66、暖棕 #82442E、蓝 #2C4473、深绿 #174F4E 中选。验收时同时看白字压深底、深字压纸面两种组合。正文保持墨黑，主题色不要整段涂满。</p>
-<p><strong>有图</strong>　body 的 --ink、下方 --tone、data.js 中 color 及各列表书封色保持一致。照片封面放在 main 之前。“看原图”只切换印刷层，正文原图不会跟着变。取景先看手机竖屏人脸和主体，再看宽屏裁切。若统一调整 object-position，同步检查容器、原图和生成的 canvas。</p>
+<p><strong>有图</strong>　body 的 --ink、下方 --tone、data.js 中 color 及各列表书封色保持一致。照片封面放在 main 之前。整张封面可点击，右上角的提示放在 span 内。点击只切换印刷层，正文原图不会跟着变。取景先看手机竖屏人脸和主体，再看宽屏裁切。若统一调整 object-position，同步检查容器、原图和生成的 canvas。</p>
 <div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;div class=&quot;bookcover&quot;&gt;
   &lt;div class=&quot;print&quot; style=&quot;--tone:#82442e&quot;&gt;
     &lt;img src=&quot;photo20.webp&quot; alt=&quot;校园楼宇之间的夕阳&quot;&gt;
   &lt;/div&gt;
-  &lt;button class=&quot;restore&quot; aria-pressed=&quot;false&quot;&gt;看原图&lt;/button&gt;
+  &lt;button class=&quot;restore&quot; aria-pressed=&quot;false&quot;&gt;&lt;span&gt;点击图片看原图&lt;/span&gt;&lt;/button&gt;
 &lt;/div&gt;</code></pre></div>
 <p><strong>无图</strong>　用线描版替代照片，data.js 的 img 写空字符串。版号为非负整数，决定曲线图案。文章和书架用同一个号，不能留坏图或原图按钮。首页大图切换依赖 img 加载事件，无图文章暂不放进 covers。</p>
 <div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;div class=&quot;bookcover typeplate&quot;&gt;
   &lt;div class=&quot;print drawn&quot; aria-hidden=&quot;true&quot;
        style=&quot;--tone:#382f66&quot; data-plate=&quot;0&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;</code></pre></div>
-<p><strong>书架</strong>　外层 a 使用 volume jacket，内层 leaf 承担翻书动画。日期 time 独立于图，strong 是标题。长标题先在 320 像素宽度检查，必要时用 volume jacket long。保留 jacket 的 .768 宽高比。书架和首页选读复用同一张书封，首页大图的浅色标题条另用 caption。</p>
+<p><strong>书架</strong>　外层 a 使用 volume jacket，内层 leaf 承担翻书动画。日期 time 独立于图，strong 是标题。保留两层 span，外层负责定位，内层白底黑字，主题色细框跟随每行文字。脚本自动补一层描边，勿手动重复书名。鼠标悬停或键盘聚焦时反色。长标题先在 320 像素宽度检查，必要时用 volume jacket long。保留 jacket 的 .768 宽高比。书架和首页选读复用同一张书封，首页大图的浅色标题条另用 caption。</p>
 <div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;a class=&quot;volume jacket&quot; href=&quot;trapped.html&quot; data-year=&quot;2026&quot; style=&quot;--tone:#82442e&quot;&gt;
   &lt;span class=&quot;leaf&quot;&gt;
     &lt;span class=&quot;print&quot; style=&quot;--tone:#82442e&quot;&gt;
       &lt;img loading=&quot;lazy&quot; src=&quot;photo20.webp&quot; alt=&quot;&quot;&gt;
     &lt;/span&gt;
     &lt;time datetime=&quot;2026-12-27&quot;&gt;2026.12.27&lt;/time&gt;
-    &lt;strong&gt;我不该被困在这里&lt;/strong&gt;
+    &lt;strong&gt;&lt;span&gt;&lt;span&gt;我不该被困在这里&lt;/span&gt;&lt;/span&gt;&lt;/strong&gt;
   &lt;/span&gt;
 &lt;/a&gt;</code></pre></div>
 <p><strong>质感</strong>　site.js 中的 print 在裁图后处理明暗、分色与纸纹。大图有轻微边缘色散，书封更弱，缩略图关闭分色。检查亮处纸纹、暗处细节和发丝边缘，不要再压整层纯色或让噪点持续闪动。遇到封面只剩色块时先看网络路径和图片解码，再看 canvas、ready 及跨域限制。欢迎相册与灯箱保留原色。</p>

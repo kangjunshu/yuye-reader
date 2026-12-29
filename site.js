@@ -193,6 +193,12 @@ all('.years button').forEach((b,i)=>b.onclick=()=>{
 })
 const years=all('.years button')
 if(years.length&&history.state?.yearIndex)years[history.state.yearIndex]?.click()
+// Keep the outline around the stepped title, without a line through the text.
+for(const line of all('.jacket strong>span:only-child')){
+ const outline=line.cloneNode(true)
+ outline.setAttribute('aria-hidden','true')
+ line.before(outline)
+}
 let opening=null
 bind('.jacket',e=>{
  if(low||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
@@ -228,7 +234,12 @@ if(compact){
   history.replaceState({...history.state,compact:on},'')
  }
 }
-bind('.restore',e=>{const on=$('.bookcover').classList.toggle('original');e.target.textContent=on?'看印刷效果':'看原图';e.target.setAttribute('aria-pressed',on)})
+bind('.restore',e=>{
+ const button=e.currentTarget
+ const on=button.closest('.bookcover').classList.toggle('original')
+ $('span',button).textContent=on?'点击图片看印刷效果':'点击图片看原图'
+ button.setAttribute('aria-pressed',String(on))
+})
 bind('.copy',async e=>{
  try{await navigator.clipboard.writeText(location.href.split('#')[0]);e.target.textContent='已复制';setTimeout(()=>e.target.textContent='复制链接',1600)}
  catch{prompt('复制链接',location.href)}

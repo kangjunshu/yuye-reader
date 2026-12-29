@@ -189,9 +189,8 @@ strong 用于即使快速浏览也不能漏掉的判断，em 表示语气重音�
 ```html
 <div class="byline">
   <a class="chip" href="categories.html#Notes">Notes</a>
-  <a href="about.html">裕野</a>
-  <time datetime="2026-12-27">2026-12-27</time>
   <a class="chip" href="tags.html#随笔">随笔</a>
+  <span class="credit"><a href="about.html">裕野</a><time datetime="2026-12-27">2026-12-27</time></span>
 </div>
 <div class="readingTools">
   <button class="smaller" aria-label="减小字号">A−</button>
@@ -201,20 +200,20 @@ strong 用于即使快速浏览也不能漏掉的判断，em 表示语气重音�
 </div>
 ```
 
-保留这两个容器。site.js 自动在最后一枚题签右侧加入「设置」，初始收起 readingTools。点击展开后才显示四项操作，再点一次或在栏内按 Esc 收起。手机文章目录独立显示。分卷保留实心底，署名、日期和题签使用轻量文字与圆点分隔。760 像素及以下字号为 13 像素，其他为 14 像素。设置入口至少高 42 像素。允许整枚标签换行。不要把按钮复制到文末。
+保留这两个容器。site.js 自动在信息行最右侧加入「设置」，初始收起 readingTools。点击展开后才显示四项操作，再点一次或在栏内按 Esc 收起。手机文章目录独立显示。分卷保留实心底，题签紧跟分卷并使用等高矩形细框。署名和日期放在同一个 credit 里，用圆点分隔，均不加框或底色。760 像素及以下字号为 13 像素，其他为 14 像素。设置入口至少高 42 像素。允许整枚标签换行。不要把按钮复制到文末。
 
 ## 13　封面、套印与书架
 
 **选色**　每篇选一个深色，兼作链接、标签、标题底与封面墨色。沿用已有色样可从紫 #382F66、暖棕 #82442E、蓝 #2C4473、深绿 #174F4E 中选。验收时同时看白字压深底、深字压纸面两种组合。正文保持墨黑，主题色不要整段涂满。
 
-**有图**　body 的 --ink、下方 --tone、data.js 中 color 及各列表书封色保持一致。照片封面放在 main 之前。“看原图”只切换印刷层，正文原图不会跟着变。取景先看手机竖屏人脸和主体，再看宽屏裁切。若统一调整 object-position，同步检查容器、原图和生成的 canvas。
+**有图**　body 的 --ink、下方 --tone、data.js 中 color 及各列表书封色保持一致。照片封面放在 main 之前。整张封面可点击，右上角的提示放在 span 内。点击只切换印刷层，正文原图不会跟着变。取景先看手机竖屏人脸和主体，再看宽屏裁切。若统一调整 object-position，同步检查容器、原图和生成的 canvas。
 
 ```html
 <div class="bookcover">
   <div class="print" style="--tone:#82442e">
     <img src="photo20.webp" alt="校园楼宇之间的夕阳">
   </div>
-  <button class="restore" aria-pressed="false">看原图</button>
+  <button class="restore" aria-pressed="false"><span>点击图片看原图</span></button>
 </div>
 ```
 
@@ -227,7 +226,7 @@ strong 用于即使快速浏览也不能漏掉的判断，em 表示语气重音�
 </div>
 ```
 
-**书架**　外层 a 使用 volume jacket，内层 leaf 承担翻书动画。日期 time 独立于图，strong 是标题。长标题先在 320 像素宽度检查，必要时用 volume jacket long。保留 jacket 的 .768 宽高比。书架和首页选读复用同一张书封，首页大图的浅色标题条另用 caption。
+**书架**　外层 a 使用 volume jacket，内层 leaf 承担翻书动画。日期 time 独立于图，strong 是标题。保留两层 span，外层负责定位，内层白底黑字，主题色细框跟随每行文字。脚本自动补一层描边，勿手动重复书名。鼠标悬停或键盘聚焦时反色。长标题先在 320 像素宽度检查，必要时用 volume jacket long。保留 jacket 的 .768 宽高比。书架和首页选读复用同一张书封，首页大图的浅色标题条另用 caption。
 
 ```html
 <a class="volume jacket" href="trapped.html" data-year="2026" style="--tone:#82442e">
@@ -236,7 +235,7 @@ strong 用于即使快速浏览也不能漏掉的判断，em 表示语气重音�
       <img loading="lazy" src="photo20.webp" alt="">
     </span>
     <time datetime="2026-12-27">2026.12.27</time>
-    <strong>我不该被困在这里</strong>
+    <strong><span><span>我不该被困在这里</span></span></strong>
   </span>
 </a>
 ```
