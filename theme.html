@@ -1,0 +1,264 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>裕野博客主题使用规范 · 裕野</title><link rel="stylesheet" href="style.css?v=20"><script src="data.js?v=20" defer></script><script src="site.js?v=20" defer></script><link rel="stylesheet" href="theme.css?v=21"><script defer src="theme.js?v=21"></script></head>
+<body id="top" style="--ink:#382f66"><div class="top"><div class="wrap bar"><a href="./" class="brand" aria-label="裕野博客首页"><span>YUYE</span></a><nav><a href="latest.html">最新</a><a href="shelf.html">书架</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a></nav><div class="actions"><button class="find" aria-label="搜索文章"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button class="menu" aria-label="展开菜单"><svg viewBox="0 0 24 24"><path d="M2 6H22M2 12H22M2 18H22"/></svg></button></div></div></div>
+<dialog id="drawer" aria-label="菜单"><span tabindex="-1" autofocus style="position:absolute;outline:none"></span><div class="spread"><a href="./" class="brand" aria-label="裕野博客首页"><span>YUYE</span></a><button class="close" aria-label="关闭">×</button></div><nav><a href="latest.html">最新</a><a href="shelf.html">书架</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a><a href="about.html">自序</a><a href="friends.html">友链</a><a href="settings.html">设置</a></nav><div class="pair"><button class="lucky">随阅</button><a href="https://kangjs.cc/#portfolio">主页</a></div><div class="inMenu"><h3>最近发布</h3><a href="hexo.html">从 Hexo 到独立服务器，近五年的折腾</a><a href="trapped.html">我不该被困在这里</a><a href="safari.html">从 2 FPS 到 60 FPS：Safari 开场优化</a><a href="wuxiangren.html">《无相人》</a><a href="encounter.html">如果我们不曾相遇</a></div></dialog>
+<dialog id="search"><div class="spread"><h2>搜索文章</h2><button class="close" aria-label="关闭">×</button></div><input autofocus id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜索标题、关键词或年份" aria-label="搜索文章"><p id="matches" aria-live="polite"></p><div id="results"></div></dialog>
+<dialog id="viewer"><button class="close" aria-label="关闭图片">×</button><img alt=""><div class="spread"><button class="prev" aria-label="上一张">←</button><span></span><button class="zoom">放大</button><button class="next" aria-label="下一张">→</button></div></dialog><main class="wrap spec"><h1>裕野博客主题使用规范</h1><p>这份手册给写稿、排版、维护主题的人和 AI 使用。示例里的叙述只用于展示排版。涉及真实文章的代码取自仓库，复制时替换对应内容，不要把样文当成作者经历发布。</p><details open id="contents"><summary>规范目录</summary><nav aria-label="规范目录"><a href="#part-1">01　先选对写法</a><a href="#part-2">02　标题层级与页头</a><a href="#part-3">03　目录、锚点与同卷阅读</a><a href="#part-4">04　正文、换行与强调</a><a href="#part-5">05　引用、出处与题记</a><a href="#part-6">06　链接、注释和参考资料</a><a href="#part-7">07　列表、折叠说明和表格</a><a href="#part-8">08　代码、命令和技术文章</a><a href="#part-9">09　正文图片、图注与灯箱</a><a href="#part-10">10　音乐与专题组件</a><a href="#part-11">11　设计基准与响应式排版</a><a href="#part-12">12　署名、时间、分类与阅读按钮</a><a href="#part-13">13　封面、套印与书架</a><a href="#part-14">14　数据字段与文章地址</a><a href="#part-15">15　可复制的正文样板</a><a href="#part-16">16　改一处之后还要改哪里</a><a href="#part-17">17　发布前验收与 AI 交接</a></nav></details><section id="part-1"><h2>01　先选对写法</h2>
+<p><strong>只改文字</strong>　打开对应的 HTML 文件，定位 <code>&lt;article&gt;</code>，在段落内改字。标题、日期、摘要、章节名和图片会出现在别处，修改这些内容时按第 16 节逐项同步。正文不要粘贴编辑器生成的字体、底色和行内字号。</p>
+<p><strong>新写随笔</strong>　可参考 <a href="encounter.html">《如果我们不曾相遇》</a>。没有明确章节时直接从段落开始，侧栏使用同卷阅读。写技术长文可参考 <a href="safari.html">Safari 开场优化</a>，用二级标题组织过程，把复现步骤、测量条件与结论分开。需要图片与章节时参考 <a href="trapped.html">《我不该被困在这里》</a>。没有封面图时参考 <a href="hexo.html">域名与服务器迁移</a>。</p>
+<p><strong>从 Markdown 迁入</strong>　文章页是静态 HTML。仓库没有把文章 Markdown 自动编译成网页的步骤。草稿中的一级标题移到页头，两个井号转为 h2，三个井号转为 h3，引用转成 blockquote，围栏代码转成 pre 和 code。转换后检查图源、目录与脚注。handbook.py 只生成说明文档，不发布文章。</p>
+<p><strong>第一次发文</strong>　先复制同类完整页面，改页头、正文、侧栏与文末，再补文章数据、索引和相邻文章。第 15 节提供可替换的正文样板。第 17 节用于交稿前验收。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-2"><h2>02　标题层级与页头</h2>
+<p><strong>页名与主标题</strong>　浏览器标题写作“篇名 · 裕野”。页头保留一个 h1，内部的 span 承载压在图上的浅色标题条。标题不要写进图片。书架、列表、搜索和 h1 使用同一篇名。一般不在篇名前后再套书名号，若书名号本来就是篇名的一部分则保留。</p>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;!-- 以下两段分别放在 head 和 .column &gt; header 内 --&gt;
+&lt;title&gt;我不该被困在这里 · 裕野&lt;/title&gt;
+&lt;h1&gt;&lt;span&gt;我不该被困在这里&lt;/span&gt;&lt;/h1&gt;</code></pre></div>
+<p><strong>章与节</strong>　h2 表示文章转入下一个问题，h3 表示同一问题下的新层次。短文没有章节也可以。不要用加粗段落伪装标题，不要从 h2 跳到 h4。当前主题专门处理到 h3，更深的内容优先拆成列表或带短引的段落。</p>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;h2 id=&quot;sound&quot;&gt;放学以后&lt;/h2&gt;
+&lt;p&gt;铃响过一遍，操场上的人还没有散。&lt;/p&gt;
+&lt;h3 id=&quot;sound-radio&quot;&gt;广播室&lt;/h3&gt;
+&lt;p&gt;收音的时候，窗外恰好有人在喊同学的名字。&lt;/p&gt;</code></pre></div>
+<p><strong>长标题</strong>　先删去重复的栏目名、年份和副标题。封面由浏览器自然折行，不插入只适合某一种手机宽度的 br。若必须保留解释，把它写进 header 里阅读按钮之后的 p。正文的首段留在 article 内。书封过长可在 jacket 上附加 long 类，另看第 13 节。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-3"><h2>03　目录、锚点与同卷阅读</h2>
+<p>每个目标的 id 在本页唯一。新文推荐简短、稳定的英文短名。旧文的中文 id 可以继续使用，改标题时保留原 id，避免已分享的链接失效。不要使用 top、viewer、search、comments 等页面已有标识。目录按正文顺序排列，通常只列 h2，长章再补关键 h3。</p>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;!-- 放在 .column 结束后，与 .column 并列。目标见上一节。 --&gt;
+&lt;aside class=&quot;rail&quot;&gt;
+  &lt;details open&gt;
+    &lt;summary&gt;文章目录&lt;/summary&gt;
+    &lt;a href=&quot;#sound&quot;&gt;放学以后&lt;/a&gt;
+    &lt;a href=&quot;#sound-radio&quot;&gt;广播室&lt;/a&gt;
+  &lt;/details&gt;
+  &lt;a href=&quot;#top&quot;&gt;回到页首 ↑&lt;/a&gt;
+&lt;/aside&gt;</code></pre></div>
+<p>脚本读取 <code>.rail summary</code> 的文本，精确等于“文章目录”才会复制一份折叠目录到页头。不要加空格、冒号、图标或篇数。为防复制出重复 id，目录内部只写 href。手机端不要手工插入第二份目录。测试时用目录跳转一次，再直接打开带井号的地址。</p>
+<p>没有章节时保留 rail 和 details，把 summary 改成“同卷阅读”，下面放同类文章的相对地址，排除本篇。移除整个侧栏会影响当前阅读脚本。目录和同卷阅读二选一。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-4"><h2>04　正文、换行与强调</h2>
+<p>一个完整意思写成一个 p。段落距离由主题控制，不用空段落、连续换行或全角空格做缩进。诗行、书信落款、逐行对照可用 br。同一段的普通折行交给浏览器。中文句子使用全角标点，文件名、命令和网址保留半角字符。</p>
+<p>strong 用于即使快速浏览也不能漏掉的判断，em 表示语气重音。作品名用书名号。行内代码只包住命令、字段或短路径。不要用整段加粗、彩色大字或连续小标题制造层次。</p>
+<div class="proof"><small>排版实样</small><article><p>一共录了三遍。我留下了<strong>第一遍</strong>。</p>
+<p>老师问，<em>那一声笑</em>也要剪掉吗？</p>
+<p>文件名仍是 <code>take-01.wav</code>。</p></article></div>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;p&gt;一共录了三遍。我留下了&lt;strong&gt;第一遍&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;老师问，&lt;em&gt;那一声笑&lt;/em&gt;也要剪掉吗？&lt;/p&gt;
+&lt;p&gt;文件名仍是 &lt;code&gt;take-01.wav&lt;/code&gt;。&lt;/p&gt;</code></pre></div>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-5"><h2>05　引用、出处与题记</h2>
+<p><strong>一句话嵌在叙述里</strong>　用中文引号，交代说话者或作品。句中再引另一句时使用内层单引号。自己的概述不要套引号。只引需要解释的部分，删节处标明省略，补充说明与原句分开。</p>
+<p><strong>需要停下来读的原文</strong>　用 blockquote 包住一个或多个 p。诗句按原行换行，出处另起一段，作品名可用 cite。当前主题保留朴素段落，不自动补引号、竖线、背景或来源。若有可靠网页，可在作品名外加链接，单独写 cite 属性不会显示出处。</p>
+<div class="proof"><small>排版实样</small><article><blockquote>
+  <p>死生契阔，与子成说。<br>执子之手，与子偕老。</p>
+  <p>——<cite>《诗经·邶风·击鼓》</cite></p>
+</blockquote>
+<p>我从前读到这里，常常只记住后两句。</p></article></div>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;blockquote&gt;
+  &lt;p&gt;死生契阔，与子成说。&lt;br&gt;执子之手，与子偕老。&lt;/p&gt;
+  &lt;p&gt;——&lt;cite&gt;《诗经·邶风·击鼓》&lt;/cite&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;我从前读到这里，常常只记住后两句。&lt;/p&gt;</code></pre></div>
+<p><strong>题记和多声部</strong>　题记紧接 article 开头，之后用普通段落进入叙述。不同人的话各自署名。引用古籍写清篇目，有版本差异时注明底本。采访和剧本先确认能否公开，不能逐字核实的内容用转述。外文原句、译文和译者分开标注。不要把作者感想也包进引用块。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-6"><h2>06　链接、注释和参考资料</h2>
+<p>站内链接从当前页面写相对路径。不要使用根路径 /trapped.html，部署后会跳出项目子目录。站外链接写完整 HTTPS 地址。文字说明去哪里，不用“点这里”。正文链接沿用主题下划线。链接到段落时保留目标页面的原始 id。</p>
+<div class="proof"><small>排版实样</small><article><p>相关记录见<a href="trapped.html">《我不该被困在这里》</a>。</p>
+<p>这里只讨论本次测试<sup><a id="ref-1" href="#note-1" aria-label="注释一">[1]</a></sup>。</p>
+<h2 id="references">附注</h2>
+<ol>
+  <li id="note-1">测试条件及记录日期写在这里。<a href="#ref-1">返回正文</a></li>
+</ol></article></div>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;p&gt;相关记录见&lt;a href=&quot;trapped.html&quot;&gt;《我不该被困在这里》&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;这里只讨论本次测试&lt;sup&gt;&lt;a id=&quot;ref-1&quot; href=&quot;#note-1&quot; aria-label=&quot;注释一&quot;&gt;[1]&lt;/a&gt;&lt;/sup&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;references&quot;&gt;附注&lt;/h2&gt;
+&lt;ol&gt;
+  &lt;li id=&quot;note-1&quot;&gt;测试条件及记录日期写在这里。&lt;a href=&quot;#ref-1&quot;&gt;返回正文&lt;/a&gt;&lt;/li&gt;
+&lt;/ol&gt;</code></pre></div>
+<p>脚注需要手写双向链接，多次引用同一条时给各次引用单独编号。资料列表按首次引用排序。书籍写作者、书名、版本和页码，网页写发布者、页面题名、链接和查阅日期。发布前实际点开链接。找不到原始材料时标明转引来源，不能由 AI 补造。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-7"><h2>07　列表、折叠说明和表格</h2>
+<p>有先后顺序用 ol，可互换的并列项用 ul。每项一个 li，子列表写在父项内部。步骤超过两层先考虑拆章节。故障细节、完整记录可折叠，关键结论和风险应直接可见。正文折叠块不要套用 rail、jump 或 readingTools 类。</p>
+<div class="proof"><small>排版实样</small><article><ol>
+  <li>按原始文件名备份素材。</li>
+  <li>输出一份试听文件。</li>
+</ol>
+<details>
+  <summary>查看备份清单</summary>
+  <ul><li>原始录音</li><li>剪辑工程</li></ul>
+</details></article></div>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;ol&gt;
+  &lt;li&gt;按原始文件名备份素材。&lt;/li&gt;
+  &lt;li&gt;输出一份试听文件。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;details&gt;
+  &lt;summary&gt;查看备份清单&lt;/summary&gt;
+  &lt;ul&gt;&lt;li&gt;原始录音&lt;/li&gt;&lt;li&gt;剪辑工程&lt;/li&gt;&lt;/ul&gt;
+&lt;/details&gt;</code></pre></div>
+<p>表格用于同一维度的多项比较。单位放到表头，缺测和零分开记录。第一列写清对象，表格前后用正文解释能得出什么。窄屏保留横向滚动，避免整页横移。不要用截图代替需要复制的数据。</p>
+<div class="proof"><small>排版实样</small><article><div class="md-table-scroll">
+  <table>
+    <caption>录音文件清单（示例）</caption>
+    <thead><tr><th scope="col">片段</th><th scope="col">时长（秒）</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">开场</th><td>12</td></tr>
+      <tr><th scope="row">片尾</th><td>未记录</td></tr>
+    </tbody>
+  </table>
+</div></article></div>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;div class=&quot;md-table-scroll&quot;&gt;
+  &lt;table&gt;
+    &lt;caption&gt;录音文件清单（示例）&lt;/caption&gt;
+    &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;片段&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;时长（秒）&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;开场&lt;/th&gt;&lt;td&gt;12&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;片尾&lt;/th&gt;&lt;td&gt;未记录&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</code></pre></div>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-8"><h2>08　代码、命令和技术文章</h2>
+<p>短字段写在 code 中。整段命令用 pre 包 code，保留原始缩进。代码块前注明运行目录、环境版本、输入和预期输出。区分只读检查和会改文件的命令。示例中用占位符替代凭据、内网地址和个人路径。标签上的语言类只供标识，当前没有自动语法高亮。</p>
+<div class="proof"><small>排版实样</small><article><p>在本仓库根目录检查，使用 Python 3.9 或更新版本。</p>
+<pre><code class="language-bash">python3 handbook.py --check</code></pre>
+<p>如需演示 HTML 标签，请转义。</p>
+<pre><code>&lt;h2 id="sound"&gt;放学以后&lt;/h2&gt;</code></pre></article></div>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;p&gt;在本仓库根目录检查，使用 Python 3.9 或更新版本。&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-bash&quot;&gt;python3 handbook.py --check&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;如需演示 HTML 标签，请转义。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;lt;h2 id=&quot;sound&quot;&amp;gt;放学以后&amp;lt;/h2&amp;gt;&lt;/code&gt;&lt;/pre&gt;</code></pre></div>
+<p>原始代码写进 HTML 前，先把 &amp; 转成 &amp;amp;，再把小于号和大于号分别转成 &amp;lt; 与 &amp;gt;。在浏览器里复制一次，与源代码逐字核对。不要把不可信脚本、事件属性或 iframe 直接粘入文章。性能对比至少说明设备、浏览器、版本、操作路径、采样次数与限制。没有测到的指标留空并标注。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-9"><h2>09　正文图片、图注与灯箱</h2>
+<p>独立图片用 figure，图片和说明一起移动。alt 说明看不见图片时会错过的信息，figcaption 交代地点、时间、署名或来源。两项无需逐字重复。纯装饰图片用空 alt。能确认源尺寸时在 img 上写真实 width、height 预留空间，不要照抄别的图的尺寸。</p>
+<div class="proof"><small>排版实样</small><article><figure>
+  <img src="photo20.webp" width="1080" height="810"
+       alt="树叶与教学楼之间的落日"
+       loading="lazy" decoding="async">
+  <figcaption>校园夕照</figcaption>
+</figure></article></div>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;figure&gt;
+  &lt;img src=&quot;photo20.webp&quot; width=&quot;1080&quot; height=&quot;810&quot;
+       alt=&quot;树叶与教学楼之间的落日&quot;
+       loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;
+  &lt;figcaption&gt;校园夕照&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre></div>
+<p>正文图片最大高度 660 像素，按原比例显示。未被 a 包住的 article 图片由脚本加入灯箱，按文档顺序翻页。希望点图放大时，把来源链接放在图注中。希望点图跳转时，用 a 包住图片，并写出目的地。首屏主封面不照搬正文的懒加载。原色照片上不要添加 print 类。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-10"><h2>10　音乐与专题组件</h2>
+<p>听读入口使用单行 trackLink。左侧放专辑图，中间放歌名与艺人，右侧留短动作词。一首歌紧挨第一次讨论它的段落，第二首等内容谈到时再放。窄屏不并排塞两个长链接。下面的组件会跳到原站听读，不在本页自动播放。</p>
+<div class="proof"><small>排版实样</small><article><a class="trackLink" href="https://kangjs.cc/encounter/#met">
+  <img src="covers/encounter.webp" alt="" loading="lazy">
+  <span><strong>如果我们不曾相遇</strong><small>五月天 · 自传</small></span>
+  <span class="listen">翻页听读</span>
+</a></article></div>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;a class=&quot;trackLink&quot; href=&quot;https://kangjs.cc/encounter/#met&quot;&gt;
+  &lt;img src=&quot;covers/encounter.webp&quot; alt=&quot;&quot; loading=&quot;lazy&quot;&gt;
+  &lt;span&gt;&lt;strong&gt;如果我们不曾相遇&lt;/strong&gt;&lt;small&gt;五月天 · 自传&lt;/small&gt;&lt;/span&gt;
+  &lt;span class=&quot;listen&quot;&gt;翻页听读&lt;/span&gt;
+&lt;/a&gt;</code></pre></div>
+<p>专题交互先查原页依赖。参考 sibe.html 的交互样本时，同时查看 stitch.js 和相应选择器。避免整篇复制其他专题的脚本、固定 id 或音频。先写不运行脚本也能读懂的正文，交互只作补充。发布前核对来源授权、静音状态、键盘操作和加载失败后的替代内容。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-11"><h2>11　设计基准与响应式排版</h2>
+<p>以下为当前 style.css 的实现值。改主题先查变量和媒体查询，再查文件末尾覆盖规则。数字用来复核现有样式，不要在每篇文章里写一份固定尺寸。</p>
+<p><strong>底纸和文字</strong>　全站底色由 <code>--page</code> 控制，当前为 <code>rgb(251,249.5,246.5)</code>，常见浏览器取整为 #FBFAF7。正文 #232125，常用分隔线 <code>--rule</code> 为 #DEDEDB。正文沿用 IBM Plex Sans、Yuye Text SC 和系统中文后备字体。窄体 Tall 留给品牌标识。正文不额外加载装饰字体。</p>
+<p><strong>标题字号</strong>　大屏 h1 在 31 至 54 像素间随视口变化，带图主标题字重 400，行高 1.22。视口不超过 600 像素时文章 h1 为 29 像素，正文 h2 从 26 调到 22 像素。h3 为 20 像素。h2 与 h3 字重 500，上下外边距分别为 1.8em 和 0.8em。不得为了借用字号而改变标题层级。</p>
+<p><strong>正文节奏</strong>　默认字号 19 像素，600 像素及以下为 17 像素，用户可以调整到 15 至 26 像素。行高 1.82，段后距 1.1em，插图上下各 1.6em。新增组件应继承正文字号，检查最大字号时的换行。图注 15 像素，图文间距 7 像素。</p>
+<p><strong>版心</strong>　大屏正文列上限 810 像素，目录另列。800 像素及以下改为单列，专注模式版心上限 760 像素。沿用 wrap 和 column，不在正文里再嵌套一层 wrap。图、段落、表格共用左边界，横向滚动限制在代码或表格内部。</p>
+<p><strong>操作</strong>　普通文字链接用下划线或主题色。方框按钮不加装饰箭头，首页轮播前后键保留方向。键盘焦点必须看得见。动画遵守减少动态效果偏好，只在必要时运行。手机不增加常驻阅读条，进入专注后必须仍能退出。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-12"><h2>12　署名、时间、分类与阅读按钮</h2>
+<p>顺序为 h1、byline、readingTools、可选副标题。分卷是第一枚实心标签，署名指向自序，日期用 time，题签指向 tags.html 中存在的 id。日期使用发布日。新建标签先补题签页的分组再添加入口。首页与书架显示的点分日期只是一种呈现方式。</p>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;div class=&quot;byline&quot;&gt;
+  &lt;a class=&quot;chip&quot; href=&quot;categories.html#Notes&quot;&gt;Notes&lt;/a&gt;
+  &lt;a href=&quot;about.html&quot;&gt;裕野&lt;/a&gt;
+  &lt;time datetime=&quot;2026-12-27&quot;&gt;2026-12-27&lt;/time&gt;
+  &lt;a class=&quot;chip&quot; href=&quot;tags.html#随笔&quot;&gt;随笔&lt;/a&gt;
+&lt;/div&gt;
+&lt;div class=&quot;readingTools&quot;&gt;
+  &lt;button class=&quot;smaller&quot; aria-label=&quot;减小字号&quot;&gt;A−&lt;/button&gt;
+  &lt;button class=&quot;larger&quot; aria-label=&quot;增大字号&quot;&gt;A＋&lt;/button&gt;
+  &lt;button class=&quot;focus&quot;&gt;专注阅读&lt;/button&gt;
+  &lt;button class=&quot;copy&quot;&gt;复制链接&lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+<p>两排都使用 1 像素边框、上下 2 像素和左右 7 像素内边距、1.45 行高。760 像素及以下字号为 13 像素，其他为 14 像素。单个控件约高 25 或 26 像素。列间距 6 像素，两排间距 10 像素。允许整枚标签换行，不硬锁整排高度。按钮的透明触控扩展区需保留。不要把同名按钮复制到文末。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-13"><h2>13　封面、套印与书架</h2>
+<p><strong>选色</strong>　每篇选一个深色，兼作链接、标签、标题底与封面墨色。沿用已有色样可从紫 #382F66、暖棕 #82442E、蓝 #2C4473、深绿 #174F4E 中选。验收时同时看白字压深底、深字压纸面两种组合。正文保持墨黑，主题色不要整段涂满。</p>
+<p><strong>有图</strong>　body 的 --ink、下方 --tone、data.js 中 color 及各列表书封色保持一致。照片封面放在 main 之前。“看原图”只切换印刷层，正文原图不会跟着变。取景先看手机竖屏人脸和主体，再看宽屏裁切。若统一调整 object-position，同步检查容器、原图和生成的 canvas。</p>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;div class=&quot;bookcover&quot;&gt;
+  &lt;div class=&quot;print&quot; style=&quot;--tone:#82442e&quot;&gt;
+    &lt;img src=&quot;photo20.webp&quot; alt=&quot;校园楼宇之间的夕阳&quot;&gt;
+  &lt;/div&gt;
+  &lt;button class=&quot;restore&quot; aria-pressed=&quot;false&quot;&gt;看原图&lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+<p><strong>无图</strong>　用线描版替代照片，data.js 的 img 写空字符串。版号为非负整数，决定曲线图案。文章和书架用同一个号，不能留坏图或原图按钮。首页大图切换依赖 img 加载事件，无图文章暂不放进 covers。</p>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;div class=&quot;bookcover typeplate&quot;&gt;
+  &lt;div class=&quot;print drawn&quot; aria-hidden=&quot;true&quot;
+       style=&quot;--tone:#382f66&quot; data-plate=&quot;0&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+<p><strong>书架</strong>　外层 a 使用 volume jacket，内层 leaf 承担翻书动画。日期 time 独立于图，strong 是标题。长标题先在 320 像素宽度检查，必要时用 volume jacket long。保留 jacket 的 .768 宽高比。书架和首页选读复用同一张书封，首页大图的浅色标题条另用 caption。</p>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;a class=&quot;volume jacket&quot; href=&quot;trapped.html&quot; data-year=&quot;2026&quot; style=&quot;--tone:#82442e&quot;&gt;
+  &lt;span class=&quot;leaf&quot;&gt;
+    &lt;span class=&quot;print&quot; style=&quot;--tone:#82442e&quot;&gt;
+      &lt;img loading=&quot;lazy&quot; src=&quot;photo20.webp&quot; alt=&quot;&quot;&gt;
+    &lt;/span&gt;
+    &lt;time datetime=&quot;2026-12-27&quot;&gt;2026.12.27&lt;/time&gt;
+    &lt;strong&gt;我不该被困在这里&lt;/strong&gt;
+  &lt;/span&gt;
+&lt;/a&gt;</code></pre></div>
+<p><strong>质感</strong>　site.js 中的 print 在裁图后处理明暗、分色与纸纹。大图有轻微边缘色散，书封更弱，缩略图关闭分色。检查亮处纸纹、暗处细节和发丝边缘，不要再压整层纯色或让噪点持续闪动。遇到封面只剩色块时先看网络路径和图片解码，再看 canvas、ready 及跨域限制。欢迎相册与灯箱保留原色。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-14"><h2>14　数据字段与文章地址</h2>
+<p>以下是已有记录，说明字段格式。不要重复添加。data.js 的 posts 是有序数组，n 唯一且不带扩展名，u 是原文路径。title 与篇名对应，date 采用年、月、日，tags 是数组，cat 是分卷，desc 是可检索的摘要。img 相对于仓库根目录，color 采用六位色值。保留当前变量声明和数组分隔写法，检查程序会按固定格式读取。</p>
+<div class="snippet"><div>JSON<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>{
+  &quot;n&quot;: &quot;trapped&quot;,
+  &quot;u&quot;: &quot;/trapped-here/&quot;,
+  &quot;title&quot;: &quot;我不该被困在这里&quot;,
+  &quot;date&quot;: &quot;2026-12-27&quot;,
+  &quot;tags&quot;: [&quot;随笔&quot;],
+  &quot;img&quot;: &quot;photo20.webp&quot;,
+  &quot;cat&quot;: &quot;Notes&quot;,
+  &quot;desc&quot;: &quot;写下这些，并不是为了证明自己有多么清醒，更不是为了将所有的不幸归咎于某个人、某所学校。我只是确确实实后悔了。&quot;,
+  &quot;color&quot;: &quot;#82442e&quot;
+}</code></pre></div>
+<p>站内访问路径是 trapped.html，原文是 /trapped-here/。评论使用 comments 的 data-path，另有旧文路径兼容转换。不能靠改标题重新生成这些地址。若文章只在阅读版发布，应先确定独立路径并核对文末入口，不能生成不存在的原文地址。改文件名时还要安排旧链接兼容。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-15"><h2>15　可复制的正文样板</h2>
+<p>下面整段替换模板中的 article，保留外面的 column、页头、侧栏、导航和弹窗。文字为示范。同步侧栏目标为 #record 和 #review。短文可删掉标题和小节，改用同卷阅读。不要在原 article 内再嵌入一层 article。</p>
+<div class="snippet"><div>HTML<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>&lt;article&gt;
+  &lt;p&gt;从教学楼出来时，天还亮着。&lt;/p&gt;
+  &lt;h2 id=&quot;record&quot;&gt;一、录音&lt;/h2&gt;
+  &lt;p&gt;我把录音笔放在窗边，等最后一遍铃声。&lt;/p&gt;
+  &lt;figure&gt;
+    &lt;img src=&quot;photo20.webp&quot; alt=&quot;教学楼之间的夕阳&quot; loading=&quot;lazy&quot;&gt;
+    &lt;figcaption&gt;傍晚的校园&lt;/figcaption&gt;
+  &lt;/figure&gt;
+  &lt;h2 id=&quot;review&quot;&gt;二、回听&lt;/h2&gt;
+  &lt;p&gt;放到最后，才听清有人在楼下喊我的名字。&lt;/p&gt;
+&lt;/article&gt;</code></pre></div>
+<p>若从零拆分页面，先对照一份完整源文件。保留页头、drawer、search、viewer、progress、bookcover、main、leave、页脚，以及 data.js 在 site.js 之前的加载顺序。页内脚本按这些元素绑定事件。不要只把上述片段另存为一个文件就发布。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-16"><h2>16　改一处之后还要改哪里</h2>
+<p><strong>只改正文</strong>　确认摘要是否仍准确，目录、脚注、灯箱和图片说明是否对应。保留原发布时间。删节导致引用含义变化时核对原文。</p>
+<p><strong>改标题或日期</strong>　同步 title、h1、time、posts、最新列表、书架、分卷、题签、年表、选读、相关推荐和前后篇。跨年时修改 data-year、筛选按钮和计数。搜索旧标题，区分引用原名与漏改的导航链接。</p>
+<p><strong>改封面或主题色</strong>　检查文章页、首页首帧、大图切换后、选读、列表缩略图、书架和 data.js。替换图片后检查原图模式；不要全仓替换共用图片名，别的文章可能仍使用原素材。</p>
+<p><strong>改分类或标签</strong>　从旧分组移出并加入新分组，更新总数、组内数、标签锚点和相关推荐。确认搜索结果与静态分组一致。检查标题相同但路径不同的文章，避免误删。</p>
+<p><strong>改共享样式或脚本</strong>　先限定选择器作用范围。更新引用页对应资源的版本参数，再重建手册。没有修改的资源不必一起改版本。检查页面在项目子目录中的实际路径。</p>
+<a class="spec-back" href="#contents">返回规范目录</a></section>
+<section id="part-17"><h2>17　发布前验收与 AI 交接</h2>
+<p><strong>内容</strong>　核对署名、日期、原稿、引文、素材授权和敏感信息。逐一确认占位文字已替换。AI 不得把排版示例当作个人经历，也不能按截图猜出未提供的正文。若只调整主题，保留文章原文和原图。</p>
+<p><strong>结构</strong>　每篇一个主标题，章节有稳定目标，目录可返回，脚注能往返。检查两排工具、图片说明、表头与代码复制。留言路径指向本篇。新文章从首页或索引可到达，浏览器返回后仍能找到原位置。</p>
+<p><strong>显示与输入</strong>　分别在 320、390、768 和 1360 像素宽度检查。切换最小与最大字号后没有整页横向滚动。用键盘 Tab、Enter、Esc 和触屏验证菜单、灯箱与专注退出。查看浅图、暗图、线描图、原色与印刷效果。减少动态效果下仍可操作。注明模拟浏览器和真机的区别。</p>
+<p><strong>仓库</strong>　在仓库根目录依次运行下列命令。第一条会重建手册，第二条检查生成结果和站内引用。自动检查无法判断配图是否好看、文字是否准确或评论是否串页。发布与回退另见<a href="guide.html#maintain">维护手册</a>。</p>
+<div class="snippet"><div>BASH<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>python3 handbook.py
+python3 handbook.py --check
+git diff --check
+git status --short</code></pre></div>
+<p><strong>交接模板</strong>　以下各项由执行者据实填写。未测的功能写明原因，不能将提交成功当成线上已验证。</p>
+<div class="snippet"><div>TEXT<button hidden type="button">复制代码</button></div><pre tabindex="0"><code>目标与允许修改的范围
+基线提交、目标分支、文章短名和访问地址
+原稿与图片来源、涉及的静态入口
+实际改动、保留项与待确认内容
+检查命令、浏览器、宽度、字号与结果
+已知限制、未验证项、线上核验地址
+发布提交、回退提交或恢复步骤</code></pre></div></section><nav class="spec-end"><a href="settings.html">阅读设置</a><a href="guide.html#maintain">维护手册</a><a href="https://github.com/kangjunshu/yuye-reader/blob/main/THEME.md">GitHub 原文</a></nav><a class="spec-back" href="#contents">返回规范目录</a></main><footer><canvas class="shore" width="1280" height="96" aria-hidden="true"></canvas><div class="wrap"><div class="bottom"><a href="./" class="brand" aria-label="裕野博客首页"><span>YUYE</span></a><section><h3>阅读</h3><a href="latest.html">全部文章</a><a href="shelf.html">书架</a><a href="categories.html">分卷 · 分类</a><a href="tags.html">题签 · 标签</a><a href="archives.html">年表 · 归档</a><a href="wiki.html">拾句</a></section><section><h3>往来</h3><a href="about.html">自序</a><a href="friends.html">友链</a><a href="about.html#comments">留言板 ↗</a><a href="settings.html">阅读设置</a></section><section><h3>作品</h3><a href="album.html">影集</a><a href="https://kangjs.cc/#play">游叙 ↗</a><a href="https://kangjs.cc/#portfolio">作品集 ↗</a><a href="https://kangjunshu.github.io/by-press-handbook/">记者团 ↗</a><a href="https://kangjs.cc/blog/">原博客 ↗</a></section></div>
+<div class="end spread"><small>© 裕野 · 2022–2026　<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></small><a href="#top">回到顶部 ↑</a></div></div></footer></body></html>
