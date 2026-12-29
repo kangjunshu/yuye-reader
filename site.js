@@ -128,7 +128,7 @@ if(hero){
    resizePrint?.unobserve($('.print',previous))
    stack.replaceChildren(slide)
    print(pic)
-   document.body.style.setProperty('--ink',p.color)
+   document.body.style.setProperty('--ink',p.color);document.body.style.setProperty('--original-ink',p.color)
    $('output',hero).textContent=String(index+1).padStart(2,'0')+' / '+String(covers.length).padStart(2,'0')
    if(!low){
     // Compare the two stationary prints. Only the clipping edge travels.
@@ -268,12 +268,6 @@ if(directory&&$('.group',directory)){
 }
 const years=all('.years button')
 if(years.length&&history.state?.yearIndex)years[history.state.yearIndex]?.click()
-// Keep the outline around the stepped title, without a line through the text.
-for(const line of all('.jacket strong>span:only-child')){
- const outline=line.cloneNode(true)
- outline.setAttribute('aria-hidden','true')
- line.before(outline)
-}
 let opening=null
 bind('.jacket',e=>{
  if(low||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
@@ -466,7 +460,7 @@ bind('.discuss',e=>{
  script.onerror=fallback
  script.onload=()=>{
   try{
-   window.Waline.init({el:'#waline_container',serverURL:'https://www.ggpqq.cn/api',path:decodeURI(box.dataset.path).replace(/^\/(sea|rail|eaves|galgame)\/?$/,'/$1.html'),login:'disable',lang:'zh-CN',pageSize:5,wordLimit:1000,meta:['nick'],requiredMeta:[],locale:{placeholder:'发表一下你的感想吧（塞话筒）'},imageUploader:false,search:false,emoji:false,reaction:false})
+   window.Waline.init({dark:'html[data-night]',el:'#waline_container',serverURL:'https://www.ggpqq.cn/api',path:decodeURI(box.dataset.path).replace(/^\/(sea|rail|eaves|galgame)\/?$/,'/$1.html'),login:'disable',lang:'zh-CN',pageSize:5,wordLimit:1000,meta:['nick'],requiredMeta:[],locale:{placeholder:'发表一下你的感想吧（塞话筒）'},imageUploader:false,search:false,emoji:false,reaction:false})
    btn.remove()
   }catch{fallback()}
  }
@@ -499,3 +493,30 @@ if($('.shore')){
   edge.observe($('.shore'))
  }else drawShore()
 }
+
+// The head restores the palette before first paint.
+;(()=>{
+ const root=document.documentElement,button=$('.night')
+ function paint(on){
+  root.toggleAttribute('data-night',on)
+  button.setAttribute('aria-pressed',String(on))
+ }
+ function tone(){document.body.style.setProperty('--original-ink',document.body.style.getPropertyValue('--ink'))}
+ tone()
+ paint(root.hasAttribute('data-night'))
+ button.onclick=()=>{
+  const on=!root.hasAttribute('data-night')
+  paint(on)
+  try{localStorage.setItem('yuye-night',on?'on':'off')}catch{}
+ }
+ addEventListener('storage',event=>{if(event.key==='yuye-night')paint(event.newValue==='on')})
+ addEventListener('pageshow',()=>{try{paint(localStorage.getItem('yuye-night')==='on')}catch{}})
+ // React Bits Shiny Text, view trigger adapted to the static reader.
+ const phrase=$('.shiny-text')
+ if(phrase&&!low&&'IntersectionObserver' in window){
+  const seen=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting)){phrase.classList.add('lit');seen.disconnect()}
+  },{threshold:.65})
+  seen.observe(phrase)
+ }
+})()
