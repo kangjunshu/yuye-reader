@@ -87,6 +87,7 @@ if(hero){
   $('canvas',slide)?.remove();pic.classList.remove('ready');pic.style.setProperty('--tone',p.color)
   $('.caption a',slide).href=p.external||p.n+'.html';$('.caption span',slide).textContent=p.title
   img.alt=p.title
+  slide.classList.toggle('longTitle',p.title.length>13)
   img.onload=()=>{
    if(id!==serial)return
    $('.slides').replaceChildren(slide);print(pic)
@@ -148,7 +149,7 @@ for(const d of [drawer,search])d.oncancel=e=>{e.preventDefault();closePanel(d)}
 all('.years button').forEach((b,i)=>b.onclick=()=>{
  all('.years button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)))
  let count=0
- for(const item of all('.volume')){
+ for(const item of all('.shelf [data-year]')){
   item.hidden=!!i&&item.dataset.year!==b.textContent
   if(!item.hidden)count++
  }
@@ -179,7 +180,20 @@ addEventListener('pageshow',resetBook)
 addEventListener('pagehide',resetBook)
 addEventListener('keydown',e=>{if(e.key==='Escape'&&opening)resetBook()})
 bind('.lucky',()=>{const pool=posts.filter(p=>!p.external);location.href=pool[Math.floor(Math.random()*pool.length)].n+'.html'})
-bind('.compact',e=>e.target.textContent=$('.list').classList.toggle('compacted')?'图文列表':'精简列表')
+const compact=$('.compact')
+if(compact){
+ const setList=on=>{
+  $('.list').classList.toggle('compacted',on)
+  compact.textContent=on?'图文':'列表'
+  compact.setAttribute('aria-pressed',String(on))
+ }
+ setList(!!history.state?.compact)
+ compact.onclick=()=>{
+  const on=!$('.list').classList.contains('compacted')
+  setList(on)
+  history.replaceState({...history.state,compact:on},'')
+ }
+}
 bind('.restore',e=>{const on=$('.bookcover').classList.toggle('original');e.target.textContent=on?'看印刷效果':'看原图';e.target.setAttribute('aria-pressed',on)})
 bind('.copy',async e=>{
  try{await navigator.clipboard.writeText(location.href.split('#')[0]);e.target.textContent='已复制';setTimeout(()=>e.target.textContent='复制链接',1600)}
@@ -241,49 +255,6 @@ bind('#viewer .zoom',e=>{
  viewer.scrollTo(0,0)
 })
 ;
-(()=>{
-const channels=[
-['88.2','有些日子没有名字。后来记住它们的，往往只是一阵风，一片偏蓝的天。','铁轨边'],
-['93.4','有人出海，有人等候，有人归来。一天过去，又是一天。','向海而生'],
-['98.6','别在心里念了。念出来，我听着。','念白'],
-['102.1','所幸，同檐未必同路，咫尺亦可山海。','檐下有山海'],
-['106.7','以上，就是我们广播室关掉空调以后的声音。','青春荏苒']]
-for(const panel of document.querySelectorAll('.dial')){
- const $=s=>panel.querySelector(s),slider=$('input')
- function tune(){
- const [f,line,name]=channels[slider.value]
- panel.style.setProperty('--pos',slider.value*25+'%')
- $('output').textContent='FM '+f
- slider.setAttribute('aria-valuetext',f+' '+name)
- $('q').textContent=line
- const source=$('.source-title')||$('a')
- if(source)source.textContent='《'+name+'》'
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('q').animate?.([{opacity:.2,transform:'translateY(4px)'},{opacity:1,transform:'none'}],220)
- }
- $('button').textContent='换台'
- slider.oninput=tune
- $('button').onclick=()=>{slider.value=(Number(slider.value)+1)%channels.length;tune()}
- tune()
-}
-})()
-
-// Static grain shading from paper to mist grey.
-const shore=$('.shore')
-if(shore){
- const ctx=shore.getContext('2d'),w=shore.width,h=shore.height
- let seed=1797
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const raster=ctx.createImageData(w,h),data=raster.data
- for(let y=0;y<h;y++){
-  const v=y/(h-1),t=v*v*(3-2*v)
-  for(let x=0;x<w;x++){
-   const noise=(rand()+rand()-1)*t*(1-t)*2.8
-   const p=Math.min(1,Math.max(0,t+noise)),i=4*(y*w+x)
-   data[i]=251-15*p+noise*22;data[i+1]=250-11*p+noise*22;data[i+2]=248-7*p+noise*22;data[i+3]=255
-  }
- }
- ctx.putImageData(raster,0,0)
-}
 bind('.discuss',e=>{
  const btn=e.currentTarget,box=$('#comments')
  btn.disabled=true;btn.textContent='正在加载留言…'
