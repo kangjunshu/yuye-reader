@@ -467,33 +467,6 @@ bind('.discuss',e=>{
  document.head.append(css,script)
 })
 
-// Paint the original ink edge once, near the viewport.
-function drawShore(){
-const shore=$('.shore')
-if(shore){
- const ctx=shore.getContext('2d')
- let seed=3141
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- for(let x=0;x<shore.width;x++){
-  const h=36+15*Math.sin(x/138)+8*Math.cos(x/59)+rand()*9
-  for(let i=0;i<h;i++){
-   const y=96-h*rand()*rand()
-   ctx.fillStyle=i%3?'#1f6fa3':'#613d73'
-   ctx.globalAlpha=.35*rand()
-   ctx.fillRect(x,y,1,1+rand()*2)
-  }
- }
-}
-}
-if($('.shore')){
- if('IntersectionObserver' in window){
-  const edge=new IntersectionObserver(entries=>{
-   if(entries.some(e=>e.isIntersecting)){edge.disconnect();drawShore()}
-  },{rootMargin:'320px'})
-  edge.observe($('.shore'))
- }else drawShore()
-}
-
 // The head restores the palette before first paint.
 ;(()=>{
  const root=document.documentElement,button=$('.night')
