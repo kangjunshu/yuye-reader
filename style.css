@@ -570,3 +570,6 @@ dialog .close svg{width:20px;height:20px;display:block;stroke-linecap:round;poin
  #viewer:not(.zoomed) img{height:100%;min-height:0;object-position:center}
  #viewer:not(.zoomed) .spread{width:100%}
 }
+
+.photo-pointer :is(article img,.album img)[tabindex="0"]:focus,
+.photo-pointer .coast .scene:focus{outline:none}

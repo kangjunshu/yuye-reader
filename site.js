@@ -417,6 +417,15 @@ if($('.reading')){
  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update()
 }
 const viewer=$('#viewer'),images=all('article img,.album img').filter(i=>!i.closest('a'))
+// Native dialog close restores focus to its opener. Keep keyboard focus visible.
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest('article img,.album img,.coast .scene,#viewer')){
+  document.documentElement.classList.add('photo-pointer')
+ }
+},true)
+document.addEventListener('keydown',()=>{
+ document.documentElement.classList.remove('photo-pointer')
+},true)
 let current
 function view(j){
  viewer.classList.remove("zoomed");$(".zoom",viewer).textContent="放大"
