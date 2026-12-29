@@ -423,7 +423,11 @@ function view(j){
  current=(j+images.length)%images.length
  const i=images[current],target=$('img',viewer)
  target.src=i.src;target.alt=i.alt;$('span',viewer).textContent=(current+1)+' / '+images.length+'　'+i.alt
- if(!viewer.open)viewer.showModal()
+ if(!viewer.open){
+  target.tabIndex=-1
+  target.setAttribute('autofocus','')
+  viewer.showModal()
+ }
 }
 images.forEach((i,j)=>{i.tabIndex=0;i.onclick=()=>view(j);i.onkeydown=e=>{if(e.key==='Enter')view(j)}})
 bind('#viewer .prev',()=>view(current-1));bind('#viewer .next',()=>view(current+1));gesture(viewer,d=>{if(!viewer.classList.contains('zoomed'))view(current+d)})

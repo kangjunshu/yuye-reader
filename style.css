@@ -573,3 +573,15 @@ dialog .close svg{width:20px;height:20px;display:block;stroke-linecap:round;poin
 .hero .slides{isolation:isolate}
 .hero .slide.underprint{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .hero .underprint .caption{display:none}
+
+.hero+.layout .last-preview{border-bottom:0}
+#viewer img:focus{outline:none}
+@media(max-width:800px){
+ .side .coast{margin-inline:auto}
+ #viewer[open]:not(.zoomed){
+  display:grid;grid-template-rows:48px minmax(0,1fr) 48px;
+  grid-template-columns:minmax(0,1fr);align-items:center
+ }
+ #viewer:not(.zoomed) img{height:100%;min-height:0;object-position:center}
+ #viewer:not(.zoomed) .spread{width:100%}
+}
