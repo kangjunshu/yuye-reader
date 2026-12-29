@@ -7,7 +7,7 @@
 :root{--plex:"IBM Plex Sans","Yuye Text SC"}
 @font-face{font-family:Tall;src:url(tall.woff)}
 *{box-sizing:border-box}
-:root{--page:#faf9f5;--rule:#d9d6d0;--body:19px;--gutter:clamp(18px,5vw,84px);scroll-padding-top:24px}
+:root{--page:rgb(251,249.5,246.5);--rule:#d9d6d0;--body:19px;--gutter:clamp(18px,5vw,84px);scroll-padding-top:24px}
 body{margin:0;background:var(--page);color:#232125;font:400 16px/1.65 var(--plex),"PingFang SC","Microsoft Yahei",sans-serif;overflow-wrap:anywhere}
 h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-weight:500;line-height:1.4}h1{font-size:clamp(31px,3.6vw,54px);letter-spacing:.02em}h2{font-size:26px;letter-spacing:.045em}h3{font-size:20px}
 a,button{color:inherit;text-decoration:none;cursor:pointer}button,input{font:inherit;background:none;padding:0;border:none}button{line-height:1.45}svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.6;fill:none}a:hover,button:hover,[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:.28em}
@@ -209,7 +209,7 @@ body:has(dialog[open]){overflow:hidden}
 a[data-original]:not(.entry)::after{content:" ↗";font-size:.72em;white-space:nowrap}
 
 /* Reading edition */
-:root{--page:#fbfaf8;--rule:#dededb}
+:root{--rule:#dededb}
 body{color:#202124}
 .brand span{position:relative;font-size:34px;letter-spacing:-.024em}
 .brand span::after{content:"";position:absolute;width:.15em;height:.15em;background:#3098e8;top:.04em;right:-.23em;border-radius:50%}
@@ -271,7 +271,7 @@ a.entry[data-original] h3::after{content:" ↗";font-size:.75em;color:var(--ink)
 @media(max-width:600px){.volumes{grid-template-columns:1fr 1fr;gap:28px 20px}.years{gap:0 15px;font-size:14px}.years output{font-size:12px}}
 
 /* Reading table, cover and menus */
-:root{--page:#fbfaf8;--menu-ink:#382f60}
+:root{--menu-ink:#382f60}
 .bar nav{gap:clamp(16px,2vw,35px)}
 .head h2,.entry h3,.entry:has(h3) h3{font-weight:450}
 .entry h3{font-size:clamp(19px,1.45vw,23px);line-height:1.52}
@@ -450,3 +450,30 @@ article a.trackLink img{width:68px;height:68px;object-fit:cover;cursor:pointer}
  .trackLink small{font-size:12px}
  .trackLink .listen{font-size:13px}
 }
+
+/* One type scale and one box model for the two article rows. */
+.column header .byline{margin:16px 0 0}
+.column header .readingTools{margin:10px 0 16px}
+.column header :is(.byline,.readingTools){gap:6px}
+.column header .byline>*,.column header .readingTools button{
+ display:inline-flex;align-items:center;justify-content:center;
+ line-height:1.45;font-size:14px;padding:2px 7px;min-width:32px
+}
+@media(max-width:760px){
+ .column header .byline>*,.column header .readingTools button{font-size:13px}
+ .column header .readingTools button{position:relative}
+ .column header .readingTools button::after{content:"";position:absolute;inset:-6px -2px}
+}
+.manual{margin:32px 0;border-block:1px solid var(--rule);padding:20px 0 8px}
+.manual h2,.handbook h2{font-size:1.32em;font-weight:500;color:var(--ink)}
+.manual a{display:block;padding:11px 0}
+.manual small{display:block;color:#5f5d63;margin-top:3px}
+.handbook{max-width:44rem;line-height:1.88;overflow-wrap:anywhere;padding-block:36px 72px;font-size:var(--body,17px)}
+.handbook h1{font-size:1.8em;font-weight:500;line-height:1.4;margin:0 0 20px}
+.handbook :is(section,h2){scroll-margin-top:100px}
+.handbook section+section{margin-top:60px;padding-top:36px;border-top:1px solid var(--rule)}
+.handbook h2{margin:1.85em 0 .6em}
+.handbook p{margin:.95em 0}
+.handbook nav{display:grid;gap:6px}
+.handbook a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.handbook .sources{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.9em;margin-block:24px}

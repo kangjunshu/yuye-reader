@@ -60,24 +60,29 @@ function print(el,force=false){
   const data=image.data,ink=tone.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),paper=[242,238,231]
   const lift=img?.src.endsWith('/gear.webp')
   const contrast=img?.src.match(/(homepage|safari)\.webp/)?1.02:1.34
-  const grain=crop ? .145 : .18
-  let seed=203
-  for(let i=0;i<data.length;i+=4){
-   seed=(Math.imul(seed,1664525)+1013904223)>>>0
-   const luma=(data[i]*.26+data[i+1]*.63+data[i+2]*.11)/255
-   const level=lift?Math.sqrt(luma):luma
-   const t=Math.max(0,Math.min(1,(level-.49)*contrast+.46+(seed/4294967296-.5)*grain))
-   for(let k=0;k<3;k++)data[i+k]=ink[k]+(paper[k]-ink[k])*t
+  // Print the tonal plate before adding grain. Do not register the noise itself.
+  const large=!!el.closest('.hero,.bookcover'),thumb=el.classList.contains('thumb')
+  const plateLuma=new Uint8ClampedArray(w*h)
+  for(let p=0,i=0;p<plateLuma.length;p++,i+=4){
+   const y=data[i]*.26+data[i+1]*.63+data[i+2]*.11
+   plateLuma[p]=((lift?Math.sqrt(y*255):y)-124.95)*contrast+117.3
   }
-  // Slight cyan/red registration offset, once per plate. Keep the grain single.
-  if(!el.matches('.thumb')){
-   const step=4*Math.max(1,Math.round(w/900))
-   for(let row=0;row<h;row++){
-    const end=(row+1)*w*4-step
-    for(let j=row*w*4+step;j<end;j+=4){
-     data[j]+=.18*(data[j+step]-data[j])
-     data[j+2]+=.14*(data[j-step+2]-data[j+2])
-    }
+  const shift=Math.max(1,Math.round(w/(large?680:900)))
+  const strength=thumb?0:large ? .27 : .15
+  const grain=thumb ? .12 : (large ? .17 : .18)*Math.min(1,.62+.16*(devicePixelRatio||1))
+  const dr=paper[0]-ink[0],dg=paper[1]-ink[1],db=paper[2]-ink[2]
+  let seed=203
+  for(let y=0,p=0;y<h;y++){
+   for(let x=0;x<w;x++,p++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const level=plateLuma[p],i=p*4
+    const grit=(seed/4294967296-.5)*grain
+    const t=level/255+grit
+    const r=x+shift<w?(plateLuma[p+shift]-level)*strength/255:0
+    const b=x>=shift?(plateLuma[p-shift]-level)*strength/255:0
+    data[i]=ink[0]+dr*(t+r)
+    data[i+1]=ink[1]+dg*t
+    data[i+2]=ink[2]+db*(t+b)
    }
   }
   ctx.putImageData(image,0,0)
