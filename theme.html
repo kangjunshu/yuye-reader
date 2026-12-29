@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>裕野博客主题使用规范 · 裕野</title><link rel="stylesheet" href="style.css?v=26"><script src="data.js?v=20" defer></script><script src="site.js?v=26" defer></script><link rel="stylesheet" href="theme.css?v=21"><script defer src="theme.js?v=21"></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>裕野博客主题使用规范 · 裕野</title><link rel="stylesheet" href="style.css?v=27"><script src="data.js?v=20" defer></script><script src="site.js?v=27" defer></script><link rel="stylesheet" href="theme.css?v=21"><script defer src="theme.js?v=21"></script></head>
 <body id="top" style="--ink:#382f66"><div class="top"><div class="wrap bar"><a href="./" class="brand" aria-label="裕野博客首页"><span>YUYE</span></a><nav><a href="latest.html">最新</a><a href="shelf.html">书架</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a></nav><div class="actions"><button class="find" aria-label="搜索文章"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button class="menu" aria-label="展开菜单"><svg viewBox="0 0 24 24"><path d="M2 6H22M2 12H22M2 18H22"/></svg></button></div></div></div>
 <dialog id="drawer" aria-label="菜单"><span tabindex="-1" autofocus style="position:absolute;outline:none"></span><div class="spread"><a href="./" class="brand" aria-label="裕野博客首页"><span>YUYE</span></a><button class="close" aria-label="关闭">×</button></div><nav><a href="latest.html">最新</a><a href="shelf.html">书架</a><a href="categories.html">分卷</a><a href="tags.html">题签</a><a href="wiki.html">拾句</a><a href="archives.html">年表</a><a href="album.html">影集</a><a href="about.html">自序</a><a href="friends.html">友链</a><a href="settings.html">设置</a></nav><div class="pair"><button class="lucky">随阅</button><a href="https://kangjs.cc/#portfolio">主页</a></div><div class="inMenu"><h3>最近发布</h3><a href="hexo.html">从 Hexo 到独立服务器，近五年的折腾</a><a href="trapped.html">我不该被困在这里</a><a href="safari.html">从 2 FPS 到 60 FPS：Safari 开场优化</a><a href="wuxiangren.html">《无相人》</a><a href="encounter.html">如果我们不曾相遇</a></div></dialog>
 <dialog id="search"><div class="spread"><h2>搜索文章</h2><button class="close" aria-label="关闭">×</button></div><input autofocus id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜索标题、关键词或年份" aria-label="搜索文章"><p id="matches" aria-live="polite"></p><div id="results"></div></dialog>
@@ -31,7 +31,7 @@
   &lt;/details&gt;
   &lt;a href=&quot;#top&quot;&gt;回到页首 ↑&lt;/a&gt;
 &lt;/aside&gt;</code></pre></div>
-<p>脚本读取 <code>.rail summary</code> 的文本，精确等于“文章目录”才会复制一份折叠目录到页头。不要加空格、冒号、图标或篇数。为防复制出重复 id，目录内部只写 href。手机端不要手工插入第二份目录。测试时用目录跳转一次，再直接打开带井号的地址。</p>
+<p>脚本读取 <code>.rail summary</code> 的文本，精确等于“文章目录”才会在手机顶栏加入列表按钮，点击从右侧打开章节抽屉。不要加空格、冒号、图标或篇数。为防复制出重复 id，目录内部只写 href。手机端不要手工插入第二份目录。测试时用目录跳转一次，再直接打开带井号的地址。</p>
 <p>没有章节时保留 rail 和 details，把 summary 改成“同卷阅读”，下面放同类文章的相对地址，排除本篇。移除整个侧栏会影响当前阅读脚本。目录和同卷阅读二选一。</p>
 <a class="spec-back" href="#contents">返回规范目录</a></section>
 <section id="part-4"><h2>04　正文、换行与强调</h2>
@@ -178,7 +178,7 @@
   &lt;button class=&quot;focus&quot;&gt;专注阅读&lt;/button&gt;
   &lt;button class=&quot;copy&quot;&gt;复制链接&lt;/button&gt;
 &lt;/div&gt;</code></pre></div>
-<p>保留这两个容器。site.js 自动在信息行最右侧加入「设置」，初始收起 readingTools。点击展开后才显示四项操作，再点一次或在栏内按 Esc 收起。手机文章目录独立显示。分卷保留实心底，题签紧跟分卷并使用等高矩形细框。署名和日期放在同一个 credit 里，用圆点分隔，均不加框或底色。760 像素及以下字号为 13 像素，其他为 14 像素。设置入口至少高 42 像素。允许整枚标签换行。不要把按钮复制到文末。</p>
+<p>保留这两个容器。site.js 自动在信息行最右侧加入「设置」，初始收起 readingTools。点击展开后才显示四项操作，再点一次或在栏内按 Esc 收起。手机文章目录从顶栏进入。分卷保留实心底，题签紧跟分卷并使用等高矩形细框。署名和日期放在同一个 credit 里，用圆点分隔，均不加框或底色。760 像素及以下字号为 13 像素，其他为 14 像素。设置入口至少高 42 像素。允许整枚标签换行。不要把按钮复制到文末。</p>
 <a class="spec-back" href="#contents">返回规范目录</a></section>
 <section id="part-13"><h2>13　封面、套印与书架</h2>
 <p><strong>选色</strong>　每篇选一个深色，兼作链接、标签、标题底与封面墨色。沿用已有色样可从紫 #382F66、暖棕 #82442E、蓝 #2C4473、深绿 #174F4E 中选。验收时同时看白字压深底、深字压纸面两种组合。正文保持墨黑，主题色不要整段涂满。</p>

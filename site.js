@@ -201,6 +201,11 @@ all('.years button').forEach((b,i)=>b.onclick=()=>{
  history.replaceState({...history.state,yearIndex:i},'')
 
 })
+for(const row of all('.years')){
+ const check=()=>row.classList.toggle('wrapped',row.lastElementChild.offsetTop>row.firstElementChild.offsetTop+8)
+ new ResizeObserver(check).observe(row)
+ check()
+}
 const directory=$('.directory')
 if(directory&&$('.group',directory)){
  const groups=all('.group',directory),tabs=all('.years a',directory)
@@ -316,8 +321,33 @@ if($('.reading')){
   }
  })
  if($('.rail summary').textContent==='文章目录'){
-  const toc=$('.rail details').cloneNode(true)
-  read.classList.add('has-jump');toc.open=false;toc.className='jump';$('header',read).append(toc)
+  read.classList.add('has-jump')
+  const toc=document.createElement('dialog')
+  toc.id='contents'
+  toc.setAttribute('aria-labelledby','contents-title')
+  toc.innerHTML='<div class="spread"><h2 id="contents-title">文章目录</h2><button type="button" aria-label="关闭目录" autofocus>×</button></div><nav aria-label="文章章节"></nav>'
+  const open=document.createElement('button')
+  open.className='contentsOpen'
+  open.setAttribute('aria-label','文章目录')
+  open.setAttribute('aria-haspopup','dialog')
+  open.setAttribute('aria-controls',toc.id)
+  open.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2m3 0h13M3 12h2m3 0h13M3 19h2m3 0h13"/></svg>'
+  $('.actions').prepend(open)
+  document.body.append(toc)
+  for(const a of all('.rail details a'))$('nav',toc).append(a.cloneNode(true))
+  open.onclick=()=>{
+   toc.showModal()
+   const link=$('[aria-current]',toc)
+   if(link)link.scrollIntoView({block:'center'})
+   else $('nav',toc).scrollTop=0
+  }
+  $('button',toc).onclick=()=>toc.close()
+  toc.onclick=e=>{
+   if(e.target===toc&&e.clientX<toc.getBoundingClientRect().left)toc.close()
+   if(e.target.closest('a'))toc.close()
+  }
+  const wide=matchMedia('(min-width:801px)')
+  wide.addEventListener('change',()=>{if(wide.matches&&toc.open)toc.close()})
   const rail=$('.rail'),desktop=$('details',rail)
   const mobile=all('a',toc)
   const sections=all('a',desktop).map((a,i)=>({
