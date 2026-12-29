@@ -29,8 +29,8 @@ small,time{font-size:14px;color:#655e65;font-variant-numeric:tabular-nums}
 .print img{opacity:.45}
 .print canvas{object-position:inherit}
 .print.ready img{display:none}
-.print img[src="bell.webp"],.print:has(img[src="bell.webp"]){object-position:65% 48%}
-.print:has(img[src="bell.webp"]) img{object-position:inherit}
+.print img[src="bell-hd.webp"],.print:has(img[src="bell-hd.webp"]){object-position:65% 48%}
+.print:has(img[src="bell-hd.webp"]) img{object-position:inherit}
 .original .print img{display:block;opacity:1}
 .original canvas{display:none}
 @supports(dynamic-range-limit:standard){img,canvas,.print{dynamic-range-limit:standard}}
@@ -345,7 +345,7 @@ html:has(dialog[open]){overflow:hidden}
 #drawer nav a[aria-current=page]{color:#2579b1}
 #drawer .brand{margin-right:auto}
 #drawer[open]>.spread,#search[open]>.spread{animation:appear .25s ease both}
-@media(min-width:901px){.hero .print:has(img[src="bell.webp"]){object-position:65% 32%}}
+@media(min-width:901px){.hero .print:has(img[src="bell-hd.webp"]){object-position:65% 32%}}
 .binding strong{font-size:10.1cqw;line-height:1.23;overflow-wrap:anywhere}
 .binding.long strong{font-size:8.8cqw}
 .binding .print,.binding .etch{height:51%}
@@ -413,7 +413,11 @@ footer .bottom h3{font-weight:500;letter-spacing:.05em}
 #drawer::backdrop,#search::backdrop{background:transparent}
 @media(prefers-reduced-motion:reduce){.leaf{transition:none}}
 .hero .print:has(img[src$="voice.webp"]),.bookcover .print:has(img[src$="voice.webp"]){object-position:50% 40%}
-@media(max-width:800px){.column header .readingTools{display:none}}
+@media(max-width:800px){.reading.has-jump .rail{display:none}
+ .column header .readingTools{margin:16px 0 20px;gap:7px}
+ .hero .controls button{position:relative}
+ .hero .controls button::before,.hero .controls .all::before{content:"";position:absolute;inset:-5px 0}
+ .hero .controls .all{position:relative}}
 @media(min-width:801px) and (max-width:1030px){.cards{grid-template-columns:1fr 1fr;row-gap:28px}}
 footer{border-top:1px solid var(--rule);background:var(--page)}
 footer .bottom{padding-top:clamp(32px,4vw,56px)}
@@ -422,11 +426,27 @@ footer .bottom{padding-top:clamp(32px,4vw,56px)}
 .catalogue .compact{padding:8px 0;color:var(--ink);font:inherit}
 .catalogue .compact:hover{text-decoration:underline}
 @media(max-width:800px){
- .hero{--box:44px;--gap:14px;--edge:21px}
- .hero .caption{bottom:calc(var(--box) + var(--gap) + var(--edge));line-height:1.32;font-size:clamp(19px,6.1vw,28px)}
- .hero .longTitle .caption{font-size:clamp(16px,5vw,26px)}
- .hero .caption span{display:flex;align-items:center;min-height:var(--box);border:1px solid var(--ink);box-shadow:none;padding:0 .36em}
+ .hero{--box:36px;--gap:14px;--edge:21px}
+ .hero .caption{bottom:calc(var(--box) + var(--gap) + var(--edge));line-height:1.32;font-size:clamp(19px,6.1vw,24px)}
+ .hero .longTitle .caption{font-size:clamp(16px,5vw,24px)}
+ .hero .caption span{display:flex;align-items:center;min-height:var(--box);border:1px solid var(--ink);box-shadow:none;padding:0 .2em}
  .hero .controls{bottom:var(--edge)}
  .hero .controls div,.hero .controls .all{height:var(--box);min-height:0;line-height:1.35}
  .hero .controls button{min-height:0;height:100%;width:42px}
+}
+
+footer .shore{position:absolute;display:block;bottom:100%;left:0;width:100%;height:clamp(42px,6vw,88px);pointer-events:none}
+article a.trackLink{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:16px 0;margin:1.65em 0;border-block:1px solid var(--rule);color:inherit;text-decoration:none;line-height:1.45}
+article a.trackLink img{width:68px;height:68px;object-fit:cover;cursor:pointer}
+.trackLink strong,.trackLink small{display:block}
+.trackLink strong{font-size:18px;font-weight:500}
+.trackLink small{font-size:14px;margin-top:5px}
+.trackLink .listen{font-size:15px;color:var(--ink)}
+.trackLink:hover .listen{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+ article a.trackLink{gap:12px;padding:13px 0}
+ article a.trackLink img{width:54px;height:54px}
+ .trackLink strong{font-size:clamp(14px,4.3vw,17px)}
+ .trackLink small{font-size:12px}
+ .trackLink .listen{font-size:13px}
 }

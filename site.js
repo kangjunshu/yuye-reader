@@ -15,19 +15,29 @@ function gesture(el,move){
  el.addEventListener('touchcancel',()=>start=null)
 }
 // Opaque sRGB output. Limit highlights in the raster itself, including on wide-gamut displays.
-function print(el){
+function print(el,force=false){
  const img=$('img',el),tone=el.style.getPropertyValue('--tone')
  const draw=()=>{
   const plate=el.dataset.plate
-  if((img&&!img.naturalWidth)||!el.isConnected||el.classList.contains('ready'))return
+  if((img&&!img.naturalWidth)||!el.isConnected||(!force&&el.classList.contains('ready')))return
   const canvas=document.createElement('canvas')
   const limit=el.matches('.thumb')?360:el.closest('.volume')?760:2000
   const width=img?img.naturalWidth:1600,height=img?img.naturalHeight:740
   const scale=Math.min(1,limit/width,Math.min(limit,1600)/height)
-  const w=canvas.width=Math.round(width*scale),h=canvas.height=Math.round(height*scale)
+  // Crop before adding grain, so a narrow high-DPI screen never magnifies the paper texture.
+  const mobile=img&&el.closest('.hero,.volume,.bookcover')&&matchMedia('(max-width:800px)').matches
+  const crop=mobile&&el.clientWidth&&el.clientHeight
+  const density=crop?Math.min(devicePixelRatio||1,3,1440/Math.max(el.clientWidth,el.clientHeight)):1
+  const w=canvas.width=Math.round(crop?el.clientWidth*density:width*scale)
+  const h=canvas.height=Math.round(crop?el.clientHeight*density:height*scale)
   const ctx=canvas.getContext('2d',{alpha:false,colorSpace:'srgb',willReadFrequently:true})
   if(!ctx)return
-  if(img)ctx.drawImage(img,0,0,w,h)
+  if(crop){
+   const ratio=Math.max(w/width,h/height)
+   const [x,y]=getComputedStyle(el).objectPosition.split(' ').map(n=>parseFloat(n)/100)
+   ctx.imageSmoothingQuality='high'
+   ctx.drawImage(img,(width-w/ratio)*x,(height-h/ratio)*y,w/ratio,h/ratio,0,0,w,h)
+  }else if(img)ctx.drawImage(img,0,0,w,h)
   else {
    const k=Number(plate)
    ctx.save()
@@ -50,12 +60,13 @@ function print(el){
   const data=image.data,ink=tone.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),paper=[242,238,231]
   const lift=img?.src.endsWith('/gear.webp')
   const contrast=img?.src.match(/(homepage|safari)\.webp/)?1.02:1.34
+  const grain=crop ? .145 : .18
   let seed=203
   for(let i=0;i<data.length;i+=4){
    seed=(Math.imul(seed,1664525)+1013904223)>>>0
    const luma=(data[i]*.26+data[i+1]*.63+data[i+2]*.11)/255
    const level=lift?Math.sqrt(luma):luma
-   const t=Math.max(0,Math.min(1,(level-.49)*contrast+.46+(seed/4294967296-.5)*.18))
+   const t=Math.max(0,Math.min(1,(level-.49)*contrast+.46+(seed/4294967296-.5)*grain))
    for(let k=0;k<3;k++)data[i+k]=ink[k]+(paper[k]-ink[k])*t
   }
   // Slight cyan/red registration offset, once per plate. Keep the grain single.
@@ -70,12 +81,30 @@ function print(el){
    }
   }
   ctx.putImageData(image,0,0)
+  $('canvas',el)?.remove()
   el.append(canvas);el.classList.add('ready')
+  if(img&&el.closest('.hero,.bookcover,.volume')){
+   el.dataset.size=el.clientWidth+':'+el.clientHeight+':'+devicePixelRatio
+   resizePrint?.observe(el)
+  }
  }
  if(!img||img.complete)draw();else img.addEventListener('load',draw,{once:true})
 }
+const resizePrint=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
+ for(const {target:el} of entries){
+  const key=el.clientWidth+':'+el.clientHeight+':'+devicePixelRatio
+  if(el.dataset.size===key)continue
+  el.dataset.size=key
+  clearTimeout(el.redraw)
+  el.redraw=setTimeout(()=>{
+   if(!el.isConnected||!el.clientWidth||!el.clientHeight)return
+   if(lazyPrint&&el.closest('.volume'))lazyPrint.observe(el)
+   else print(el,true)
+  },120)
+ }
+})
 const lazyPrint='IntersectionObserver' in window?new IntersectionObserver(entries=>{
- for(const e of entries)if(e.isIntersecting){lazyPrint.unobserve(e.target);print(e.target)}
+ for(const e of entries)if(e.isIntersecting){lazyPrint.unobserve(e.target);print(e.target,true)}
 },{rootMargin:'180px'}):null
 all('.print').forEach(el=>{if(lazyPrint&&el.closest('.volume,.thumb'))lazyPrint.observe(el);else print(el)})
 const hero=$('.hero')
@@ -90,7 +119,7 @@ if(hero){
   slide.classList.toggle('longTitle',p.title.length>13)
   img.onload=()=>{
    if(id!==serial)return
-   $('.slides').replaceChildren(slide);print(pic)
+   resizePrint?.unobserve($('.slides .print'));$('.slides').replaceChildren(slide);print(pic)
    document.body.style.setProperty('--ink',p.color)
    $('output',hero).textContent=String(index+1).padStart(2,'0')+' / '+String(covers.length).padStart(2,'0')
    if(!low)slide.animate([{transform:'translateX('+d*1.8+'%)'},{transform:'none'}],{duration:310,easing:'ease-out'})
@@ -213,18 +242,14 @@ if($('.reading')){
  const read=$('.reading'),art=$('article')
  if($('.rail summary').textContent==='文章目录'){
   const toc=$('.rail details').cloneNode(true)
-  toc.open=false;toc.className='jump';$('header',read).append(toc)
+  read.classList.add('has-jump');toc.open=false;toc.className='jump';$('header',read).append(toc)
  }
  function focus(on){
   document.body.classList.toggle('focused',on)
   if(on)scrollTo(0,0);else $('header',read).scrollIntoView()
  }
  bind('.focus',()=>focus(true));bind('.leave',()=>focus(false))
- const handheld=matchMedia('(max-width:800px)'),tools=$('.readingTools',read)
- const anchor=document.createComment('reader tools')
- tools.before(anchor)
- const relocate=()=>{if(handheld.matches)art.after(tools);else anchor.after(tools)}
- relocate();handheld.addEventListener('change',relocate)
+ const handheld=matchMedia('(max-width:800px)')
  const update=()=>{if(handheld.matches)return;const r=art.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(innerHeight-r.top)*100/r.height))+'%'}
  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update()
 }
@@ -271,3 +296,30 @@ bind('.discuss',e=>{
  }
  document.head.append(css,script)
 })
+
+// Paint the original ink edge once, near the viewport.
+function drawShore(){
+const shore=$('.shore')
+if(shore){
+ const ctx=shore.getContext('2d')
+ let seed=3141
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ for(let x=0;x<shore.width;x++){
+  const h=36+15*Math.sin(x/138)+8*Math.cos(x/59)+rand()*9
+  for(let i=0;i<h;i++){
+   const y=96-h*rand()*rand()
+   ctx.fillStyle=i%3?'#1f6fa3':'#613d73'
+   ctx.globalAlpha=.35*rand()
+   ctx.fillRect(x,y,1,1+rand()*2)
+  }
+ }
+}
+}
+if($('.shore')){
+ if('IntersectionObserver' in window){
+  const edge=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting)){edge.disconnect();drawShore()}
+  },{rootMargin:'320px'})
+  edge.observe($('.shore'))
+ }else drawShore()
+}
