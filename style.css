@@ -239,7 +239,9 @@ article img[src$="/yuye.jpeg"]{width:84px;height:84px;margin:0;border-radius:50%
 
 
 @media(max-width:800px){
- :root{--bar-height:65px}
+ :root{--bar-height:63px}
+ .top{border-bottom-color:transparent}
+ .top::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--rule);opacity:.84;transform:scaleY(.8);transform-origin:top;pointer-events:none}
  .bar{gap:18px;height:var(--bar-height)}.actions{margin-left:0;gap:9px}
  .bar nav{margin-left:auto}.bar nav a:not(:first-child){display:none}
  .brand span{font-size:30px}
