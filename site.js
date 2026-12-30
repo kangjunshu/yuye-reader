@@ -15,6 +15,7 @@ function gesture(el,move){
  el.addEventListener('touchcancel',()=>start=null)
 }
 // Opaque sRGB output. Limit highlights in the raster itself, including on wide-gamut displays.
+const printCache=new Map(),PRINT_CACHE_MAX=18
 function print(el,force=false){
  const img=$('img',el),tone=el.style.getPropertyValue('--tone')
  const draw=()=>{
@@ -32,58 +33,67 @@ function print(el,force=false){
   const h=canvas.height=Math.round(crop?el.clientHeight*density:height*scale)
   const ctx=canvas.getContext('2d',{alpha:false,colorSpace:'srgb',willReadFrequently:true})
   if(!ctx)return
-  if(crop){
-   const ratio=Math.max(w/width,h/height)
-   const [x,y]=getComputedStyle(el).objectPosition.split(' ').map(n=>parseFloat(n)/100)
-   ctx.imageSmoothingQuality='high'
-   ctx.drawImage(img,(width-w/ratio)*x,(height-h/ratio)*y,w/ratio,h/ratio,0,0,w,h)
-  }else if(img)ctx.drawImage(img,0,0,w,h)
-  else {
-   const k=Number(plate)
-   ctx.save()
-   ctx.scale(w/1600,h/740)
-   ctx.fillStyle='#ccc';ctx.fillRect(0,0,1600,740)
-   ctx.strokeStyle='#303030';ctx.lineWidth=3
-   ctx.translate(660+(k%3)*135,370)
-   ctx.rotate((k%3-1)*.22)
-   for(let j=-78;j<=78;j++){
-    ctx.beginPath()
-    if(k%3===0)ctx.ellipse(0,540-j*2,980+j*8,550+j*6,.002*j*(1+k/3),0,Math.PI*2)
-    if(k%3===1){ctx.moveTo(-1200,12*j);ctx.bezierCurveTo(-150,-920+9*j,70,950-j*(k+1),1200,12*j)}
-    if(k%3===2)ctx.ellipse(j*6,0,620,310,Math.PI*j/(150+k*8),0,Math.PI*2)
-    ctx.stroke()
-   }
-   ctx.restore()
-  }
-  let image
-  try{image=ctx.getImageData(0,0,w,h)}catch{return}
-  const data=image.data,ink=tone.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),paper=[242,238,231]
-  const lift=img?.src.endsWith('/gear.webp')
-  const contrast=img?.src.match(/(homepage|safari)\.webp/)?1.02:1.34
-  // Print the tonal plate before adding grain. Do not register the noise itself.
   const large=!!el.closest('.hero,.bookcover'),thumb=el.classList.contains('thumb')
-  const plateLuma=new Uint8ClampedArray(w*h)
-  for(let p=0,i=0;p<plateLuma.length;p++,i+=4){
-   const y=data[i]*.26+data[i+1]*.63+data[i+2]*.11
-   plateLuma[p]=((lift?Math.sqrt(y*255):y)-124.95)*contrast+117.3
-  }
-  const shift=Math.max(1,Math.round(w/(large?680:900)))
-  const strength=thumb?0:large ? .27 : .15
-  const grain=thumb ? .12 : (large ? .17 : .18)*Math.min(1,.62+.16*(devicePixelRatio||1))
-  const dr=paper[0]-ink[0],dg=paper[1]-ink[1],db=paper[2]-ink[2]
-  let seed=203
-  for(let y=0,p=0;y<h;y++){
-   for(let x=0;x<w;x++,p++){
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0
-    const level=plateLuma[p],i=p*4
-    const grit=(seed/4294967296-.5)*grain
-    const t=level/255+grit
-    const r=x+shift<w?(plateLuma[p+shift]-level)*strength/255:0
-    const b=x>=shift?(plateLuma[p-shift]-level)*strength/255:0
-    data[i]=ink[0]+dr*(t+r)
-    data[i+1]=ink[1]+dg*t
-    data[i+2]=ink[2]+db*(t+b)
+  const objPos=crop?getComputedStyle(el).objectPosition:''
+  const grain=thumb?.12:(large?.17:.18)*Math.min(1,.62+.16*(devicePixelRatio||1))
+  const key=(img?img.currentSrc||img.src:'p:'+plate)+'|'+tone+'|'+w+'x'+h+'|'+(large?1:0)+(thumb?1:0)+'|'+grain.toFixed(4)+(crop?'|'+objPos:'')
+  let image=printCache.get(key)
+  if(image){
+   printCache.delete(key);printCache.set(key,image)
+  }else{
+   if(crop){
+    const ratio=Math.max(w/width,h/height)
+    const [x,y]=objPos.split(' ').map(n=>parseFloat(n)/100)
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(img,(width-w/ratio)*x,(height-h/ratio)*y,w/ratio,h/ratio,0,0,w,h)
+   }else if(img)ctx.drawImage(img,0,0,w,h)
+   else {
+    const k=Number(plate)
+    ctx.save()
+    ctx.scale(w/1600,h/740)
+    ctx.fillStyle='#ccc';ctx.fillRect(0,0,1600,740)
+    ctx.strokeStyle='#303030';ctx.lineWidth=3
+    ctx.translate(660+(k%3)*135,370)
+    ctx.rotate((k%3-1)*.22)
+    for(let j=-78;j<=78;j++){
+     ctx.beginPath()
+     if(k%3===0)ctx.ellipse(0,540-j*2,980+j*8,550+j*6,.002*j*(1+k/3),0,Math.PI*2)
+     if(k%3===1){ctx.moveTo(-1200,12*j);ctx.bezierCurveTo(-150,-920+9*j,70,950-j*(k+1),1200,12*j)}
+     if(k%3===2)ctx.ellipse(j*6,0,620,310,Math.PI*j/(150+k*8),0,Math.PI*2)
+     ctx.stroke()
+    }
+    ctx.restore()
    }
+   try{image=ctx.getImageData(0,0,w,h)}catch{return}
+   const data=image.data,ink=tone.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),paper=[242,238,231]
+   const lift=img?.src.endsWith('/gear.webp')
+   const contrast=img?.src.match(/(homepage|safari)\.webp/)?1.02:1.34
+   // Print the tonal plate before adding grain. Do not register the noise itself.
+   const total=w*h,plateLuma=new Uint8ClampedArray(total)
+   for(let p=0,i=0;p<total;p++,i+=4){
+    const y=data[i]*.26+data[i+1]*.63+data[i+2]*.11
+    plateLuma[p]=((lift?Math.sqrt(y*255):y)-124.95)*contrast+117.3
+   }
+   const shift=Math.max(1,Math.round(w/(large?680:900)))
+   const strength=thumb?0:large?.27:.15
+   const inv255=1/255,shiftScale=strength*inv255,grainScale=grain/4294967296,grainBias=-.5*grain
+   const dr=paper[0]-ink[0],dg=paper[1]-ink[1],db=paper[2]-ink[2]
+   const i0=ink[0],i1=ink[1],i2=ink[2]
+   let seed=203
+   for(let y=0,p=0;y<h;y++){
+    for(let x=0;x<w;x++,p++){
+     seed=(Math.imul(seed,1664525)+1013904223)>>>0
+     const level=plateLuma[p],i=p*4
+     const t=level*inv255+seed*grainScale+grainBias
+     const r=x+shift<w?(plateLuma[p+shift]-level)*shiftScale:0
+     const b=x>=shift?(plateLuma[p-shift]-level)*shiftScale:0
+     data[i]=i0+dr*(t+r)
+     data[i+1]=i1+dg*t
+     data[i+2]=i2+db*(t+b)
+    }
+   }
+   if(printCache.size>=PRINT_CACHE_MAX)printCache.delete(printCache.keys().next().value)
+   printCache.set(key,image)
   }
   ctx.putImageData(image,0,0)
   $('canvas',el)?.remove()
@@ -95,21 +105,22 @@ function print(el,force=false){
  }
  if(!img||img.complete)draw();else img.addEventListener('load',draw,{once:true})
 }
-const resizePrint=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
- for(const {target:el} of entries){
-  const key=el.clientWidth+':'+el.clientHeight+':'+devicePixelRatio
-  if(el.dataset.size===key)continue
-  el.dataset.size=key
-  clearTimeout(el.redraw)
-  el.redraw=setTimeout(()=>{
-   if(!el.isConnected||!el.clientWidth||!el.clientHeight)return
-   if(lazyPrint&&el.closest('.volume'))lazyPrint.observe(el)
-   else print(el,true)
-  },120)
+const printQueue=[],drainPrints=()=>{
+ let count=0
+ while(count<2&&printQueue.length){
+  const el=printQueue.shift()
+  if(el.isConnected){print(el,true);count++}
  }
-})
+ if(printQueue.length)requestAnimationFrame(drainPrints)
+ else printRaf=0
+}
+let printRaf=0
 const lazyPrint='IntersectionObserver' in window?new IntersectionObserver(entries=>{
- for(const e of entries)if(e.isIntersecting){lazyPrint.unobserve(e.target);print(e.target,true)}
+ for(const e of entries)if(e.isIntersecting){
+  lazyPrint.unobserve(e.target)
+  printQueue.push(e.target)
+ }
+ if(printQueue.length&&!printRaf)printRaf=requestAnimationFrame(drainPrints)
 },{rootMargin:'180px'}):null
 all('.print').forEach(el=>{if(lazyPrint&&el.closest('.volume,.thumb'))lazyPrint.observe(el);else print(el)})
 const hero=$('.hero')
@@ -309,6 +320,7 @@ if(size)setSize(size)
 function adjust(d){setSize(parseFloat(getComputedStyle($('article,.sample')).fontSize)+d)}
 bind('.larger',()=>adjust(1));bind('.smaller',()=>adjust(-1));bind('.reset',()=>setSize(0))
 if($('.reading')){
+ document.body.classList.add('article-page')
  const read=$('.reading'),art=$('article')
  const meta=$('.byline',read),tools=$('.readingTools',read)
  const toggle=document.createElement('button')
@@ -406,9 +418,28 @@ if($('.reading')){
   }
  }
  bind('.focus',()=>focus(true));bind('.leave',()=>focus(false))
- const handheld=matchMedia('(max-width:800px)')
- const update=()=>{if(handheld.matches)return;const r=art.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(innerHeight-r.top)*100/r.height))+'%'}
- addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update()
+ const topBar=$('.top')
+ let lastY=Math.max(0,scrollY),acc=0,compact=false,ticking=false
+ function syncHeader(){
+  ticking=false
+  if(document.querySelector('dialog[open]')){lastY=Math.max(0,scrollY);return}
+  const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight)
+  const y=Math.max(0,Math.min(scrollY,maxY))
+  const dy=y-lastY
+  lastY=y
+  if(y<=56){
+   acc=0;compact=false
+  }else if(dy!==0){
+   if((dy>0&&acc<0)||(dy<0&&acc>0))acc=0
+   acc+=dy
+   if(acc>=18&&y>88){compact=true;acc=0}
+   else if(acc<=-18){compact=false;acc=0}
+  }
+  topBar?.classList.toggle('compact',compact)
+  document.body.classList.toggle('header-compact',compact)
+ }
+ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(syncHeader)}},{passive:true})
+ addEventListener('pageshow',()=>{if(scrollY<=56){acc=0;compact=false;lastY=Math.max(0,scrollY);topBar?.classList.remove('compact');document.body.classList.remove('header-compact')}})
 }
 const viewer=$('#viewer'),images=all('article img,.album img').filter(i=>!i.closest('a'))
 // Native dialog close restores focus to its opener. Keep keyboard focus visible.
@@ -492,4 +523,100 @@ bind('.discuss',e=>{
   },{threshold:.65})
   seen.observe(phrase)
  }
+})()
+
+// Whole-site smooth scrolling: frame-rate-independent wheel inertia + easeOutCubic anchor/TOC jumps.
+;(()=>{
+ if(low)return
+ let currentY=scrollY,targetY=scrollY,wheelRaf=0,lastTime=0,anchorRaf=0
+ const maxScroll=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight)
+ function stopAnchor(){
+  if(anchorRaf){cancelAnimationFrame(anchorRaf);anchorRaf=0}
+ }
+ function stopWheel(){
+  if(wheelRaf){cancelAnimationFrame(wheelRaf);wheelRaf=0}
+  currentY=targetY=scrollY
+  lastTime=0
+ }
+ function canScrollInner(node,dy){
+  let el=node instanceof Element?node:node?.parentElement
+  while(el&&el!==document.body&&el!==document.documentElement){
+   const s=getComputedStyle(el)
+   if(/(auto|scroll|overlay)/.test(s.overflowY)&&el.scrollHeight>el.clientHeight+1){
+    if((dy>0&&el.scrollTop+el.clientHeight<el.scrollHeight-1)||(dy<0&&el.scrollTop>1))return true
+   }
+   el=el.parentElement
+  }
+  return false
+ }
+ function stepWheel(now){
+  const dt=lastTime?Math.min(.05,(now-lastTime)/1000):.016
+  lastTime=now
+  const diff=targetY-currentY
+  if(Math.abs(diff)<.6){
+   scrollTo({top:targetY,behavior:'instant'})
+   currentY=targetY
+   wheelRaf=0;lastTime=0
+   return
+  }
+  const k=1-Math.exp(-18.5*dt)
+  currentY+=diff*k
+  scrollTo({top:currentY,behavior:'instant'})
+  wheelRaf=requestAnimationFrame(stepWheel)
+ }
+ addEventListener('wheel',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+  if(!e.deltaY||canScrollInner(e.target,e.deltaY))return
+  stopAnchor()
+  const unit=e.deltaMode===1?36:e.deltaMode===2?innerHeight:1
+  const dy=e.deltaY*unit
+  if(!wheelRaf){currentY=scrollY;targetY=scrollY;lastTime=0}
+  targetY=Math.max(0,Math.min(maxScroll(),targetY+dy))
+  e.preventDefault()
+  if(!wheelRaf)wheelRaf=requestAnimationFrame(stepWheel)
+ },{passive:false})
+ addEventListener('touchstart',()=>{stopAnchor();stopWheel()},{passive:true})
+ addEventListener('mousedown',()=>{stopAnchor();stopWheel()},{passive:true})
+ addEventListener('resize',()=>{stopWheel()},{passive:true})
+ addEventListener('keydown',e=>{
+  if([' ','PageUp','PageDown','ArrowUp','ArrowDown','Home','End'].includes(e.key)){stopAnchor();stopWheel()}
+ },{passive:true})
+ function smoothScrollTo(to){
+  stopWheel();stopAnchor()
+  const dest=Math.max(0,Math.min(maxScroll(),to))
+  const startY=scrollY,diff=dest-startY
+  if(Math.abs(diff)<2)return
+  const duration=Math.min(460,Math.max(240,Math.abs(diff)*.12))
+  const t0=performance.now()
+  function tick(now){
+   const t=Math.min(1,(now-t0)/duration)
+   const eased=1-Math.pow(1-t,3)
+   scrollTo({top:startY+diff*eased,behavior:'instant'})
+   if(t<1)anchorRaf=requestAnimationFrame(tick)
+   else{anchorRaf=0;currentY=targetY=scrollY}
+  }
+  anchorRaf=requestAnimationFrame(tick)
+ }
+ document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  const a=e.target.closest?.('a[href^="#"]')
+  if(!a||a.closest('.directory .years'))return
+  const href=a.getAttribute('href')
+  if(!href||href==='#')return
+  let dest=null
+  if(href==='#top'){
+   dest=0
+  }else{
+   let id=''
+   try{id=decodeURIComponent(href.slice(1))}catch{return}
+   const el=document.getElementById(id)
+   if(!el)return
+   const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0
+   dest=el.getBoundingClientRect().top+scrollY-pad
+  }
+  e.preventDefault()
+  if(location.hash!==href)history.pushState(null,'',href)
+  smoothScrollTo(dest)
+ })
 })()
