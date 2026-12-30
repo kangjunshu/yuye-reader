@@ -105,13 +105,26 @@ function print(el,force=false){
  }
  if(!img||img.complete)draw();else img.addEventListener('load',draw,{once:true})
 }
+const resizePrint=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
+ for(const {target:el} of entries){
+  const key=el.clientWidth+':'+el.clientHeight+':'+devicePixelRatio
+  if(el.dataset.size===key)continue
+  el.dataset.size=key
+  clearTimeout(el.redraw)
+  el.redraw=setTimeout(()=>{
+   if(!el.isConnected||!el.clientWidth||!el.clientHeight)return
+   if(lazyPrint&&el.closest('.volume'))lazyPrint.observe(el)
+   else print(el,true)
+  },120)
+ }
+})
 const printQueue=[],drainPrints=()=>{
  let count=0
  while(count<2&&printQueue.length){
   const el=printQueue.shift()
   if(el.isConnected){print(el,true);count++}
  }
- if(printQueue.length)requestAnimationFrame(drainPrints)
+ if(printQueue.length)printRaf=requestAnimationFrame(drainPrints)
  else printRaf=0
 }
 let printRaf=0
