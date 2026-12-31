@@ -440,19 +440,22 @@ if($('.reading')){
   const y=Math.max(0,Math.min(scrollY,maxY))
   const dy=y-lastY
   lastY=y
-  if(y<=56){
+  if(y<=4){
    acc=0;compact=false
-  }else if(dy!==0){
-   if((dy>0&&acc<0)||(dy<0&&acc>0))acc=0
+  }else if(dy>0){
+   if(acc<0)acc=0
    acc+=dy
-   if(acc>=18&&y>88){compact=true;acc=0}
-   else if(acc<=-18){compact=false;acc=0}
+   if(acc>=4){compact=true;acc=0}
+  }else if(dy<0&&y<maxY-2){
+   if(acc>0)acc=0
+   acc+=dy
+   if(acc<=-10){compact=false;acc=0}
   }
   topBar?.classList.toggle('compact',compact)
   document.body.classList.toggle('header-compact',compact)
  }
  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(syncHeader)}},{passive:true})
- addEventListener('pageshow',()=>{if(scrollY<=56){acc=0;compact=false;lastY=Math.max(0,scrollY);topBar?.classList.remove('compact');document.body.classList.remove('header-compact')}})
+ addEventListener('pageshow',()=>{if(scrollY<=4){acc=0;compact=false;lastY=Math.max(0,scrollY);topBar?.classList.remove('compact');document.body.classList.remove('header-compact')}})
 }
 const viewer=$('#viewer'),images=all('article img,.album img').filter(i=>!i.closest('a'))
 // Native dialog close restores focus to its opener. Keep keyboard focus visible.

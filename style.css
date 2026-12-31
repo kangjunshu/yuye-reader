@@ -737,46 +737,52 @@ footer.harbor{
 }
 
 /* Article focus: smooth header shrink on scroll down, restore on scroll up */
-body.article-page .top{transition:border-bottom-color .38s ease}
-body.article-page .top::after{transition:opacity .38s ease}
-body.article-page .top .bar{transition:height .38s cubic-bezier(.22,1,.36,1)}
-body.article-page .top .brand span{display:inline-block;transform-origin:left center;transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .32s ease}
-body.article-page .top .bar nav{transform:translateY(0) scale(1);opacity:1;filter:blur(0);visibility:visible;transition:opacity .38s cubic-bezier(.22,1,.36,1) .05s,transform .44s cubic-bezier(.22,1,.36,1) .05s,filter .38s cubic-bezier(.22,1,.36,1) .05s,visibility 0s linear 0s}
-body.article-page .top .actions{transition:gap .38s cubic-bezier(.22,1,.36,1)}
-body.article-page .top .actions button{position:relative;transition:width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1),opacity .32s ease,border-color .32s ease,box-shadow .32s ease,background-color .2s ease}
-body.article-page .top .actions svg{transition:width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1)}
-body.article-page .top .leave{transition:font-size .38s cubic-bezier(.22,1,.36,1),padding .38s cubic-bezier(.22,1,.36,1)}
-body.article-page .top.compact{border-bottom-color:color-mix(in srgb,var(--rule) 72%,transparent)}
-body.article-page .top.compact .bar{height:48px}
-body.article-page .top.compact .brand span{transform:scale(.74);opacity:.94}
-body.article-page .top.compact .bar nav{opacity:0;transform:translateY(-4px) scale(.985);filter:blur(3px);visibility:hidden;pointer-events:none;transition:opacity .3s cubic-bezier(.22,1,.36,1) 0s,transform .38s cubic-bezier(.22,1,.36,1) 0s,filter .3s cubic-bezier(.22,1,.36,1) 0s,visibility 0s linear .32s}
-body.article-page .top.compact .actions{gap:7px}
-body.article-page .top.compact .actions button{width:28px;height:28px;opacity:.84;border-color:#171b220e;box-shadow:0 1px 2px #141e2f06}
-body.article-page .top.compact .actions button::after{content:"";position:absolute;inset:-6px -3px}
-body.article-page .top.compact .actions button:hover{opacity:1}
-[data-night] body.article-page .top.compact .actions button{border-color:#ffffff1c;box-shadow:none}
-body.article-page .top.compact .actions svg{width:14.5px;height:14.5px;stroke-width:1.55}
-body.article-page .top.compact .leave{font-size:13px;padding:2px 8px}
 @media(min-width:801px){
+ body.article-page .top{transition:border-bottom-color .38s ease}
+ body.article-page .top .bar{transition:height .38s cubic-bezier(.22,1,.36,1)}
+ body.article-page .top .brand span{display:inline-block;transform-origin:left center;transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .32s ease}
+ body.article-page .top .bar nav{transform:translateY(0) scale(1);opacity:1;filter:blur(0);visibility:visible;transition:opacity .38s cubic-bezier(.22,1,.36,1) .05s,transform .44s cubic-bezier(.22,1,.36,1) .05s,filter .38s cubic-bezier(.22,1,.36,1) .05s,visibility 0s linear 0s}
+ body.article-page .top .actions{transition:gap .38s cubic-bezier(.22,1,.36,1)}
+ body.article-page .top .actions button{position:relative;transition:width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1),opacity .32s ease,border-color .32s ease,box-shadow .32s ease,background-color .2s ease}
+ body.article-page .top .actions svg{transition:width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1)}
+ body.article-page .top .leave{transition:font-size .38s cubic-bezier(.22,1,.36,1),padding .38s cubic-bezier(.22,1,.36,1)}
+ body.article-page .top.compact{border-bottom-color:color-mix(in srgb,var(--rule) 72%,transparent)}
+ body.article-page .top.compact .bar{height:48px}
+ body.article-page .top.compact .brand span{transform:scale(.74);opacity:.94}
+ body.article-page .top.compact .bar nav{opacity:0;transform:translateY(-4px) scale(.985);filter:blur(3px);visibility:hidden;pointer-events:none;transition:opacity .3s cubic-bezier(.22,1,.36,1) 0s,transform .38s cubic-bezier(.22,1,.36,1) 0s,filter .3s cubic-bezier(.22,1,.36,1) 0s,visibility 0s linear .32s}
+ body.article-page .top.compact .actions{gap:7px}
+ body.article-page .top.compact .actions button{width:28px;height:28px;opacity:.84;border-color:#171b220e;box-shadow:0 1px 2px #141e2f06}
+ body.article-page .top.compact .actions button::after{content:"";position:absolute;inset:-6px -3px}
+ body.article-page .top.compact .actions button:hover{opacity:1}
+ [data-night] body.article-page .top.compact .actions button{border-color:#ffffff1c;box-shadow:none}
+ body.article-page .top.compact .actions svg{width:14.5px;height:14.5px;stroke-width:1.55}
+ body.article-page .top.compact .leave{font-size:13px;padding:2px 8px}
  body.article-page .rail{transition:top .38s cubic-bezier(.22,1,.36,1),max-height .38s cubic-bezier(.22,1,.36,1)}
  body.article-page.header-compact .rail{top:69px;max-height:calc(100dvh - 89px)}
 }
 @media(max-width:800px){
- body.article-page .top.compact::after{opacity:.55}
- body.article-page .top.compact .bar{height:44px;gap:12px}
+ /* GPU-composited mobile header shrink (transform + opacity only, zero layout reflow, identical 0.8px hairline to homepage) */
+ body.article-page .top{background:transparent;border-bottom-color:transparent}
+ body.article-page .top::before{content:"";position:absolute;inset:0;background:var(--page);z-index:-1;transform-origin:top;transform:scaleY(1);will-change:transform;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+ body.article-page .top::after{transform:translate3d(0,0,0) scaleY(.8);will-change:transform;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+ body.article-page .top .bar{transform:translate3d(0,0,0);will-change:transform;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+ body.article-page .top .brand span{display:inline-block;transform-origin:left center;transform:scale(1);will-change:transform;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .24s ease}
+ body.article-page .top .actions{transform-origin:right center;transform:scale(1);will-change:transform;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .24s ease}
+ body.article-page .top .actions button{position:relative}
+ body.article-page .top .leave{transform-origin:right center;will-change:transform;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+ body.article-page .top.compact{pointer-events:none;border-bottom-color:transparent}
+ body.article-page .top.compact .bar>*{pointer-events:auto}
+ body.article-page .top.compact::before{transform:scaleY(.6984127)}
+ body.article-page .top.compact::after{transform:translate3d(0,-19px,0) scaleY(.8);opacity:.84}
+ body.article-page .top.compact .bar{transform:translate3d(0,-9.5px,0)}
  body.article-page .top.compact .brand span{transform:scale(.74);opacity:.94}
- body.article-page .top.compact .actions{gap:6px}
- body.article-page .top.compact .actions button{width:26px;height:26px;opacity:.88}
- body.article-page .top.compact .actions button::after{inset:-6px -2px}
- body.article-page .top.compact .actions svg,body.article-page .top.compact .contentsOpen svg{width:13.5px;height:13.5px;stroke-width:1.6}
-}
-@media(max-width:400px){
- body.article-page .top.compact .actions{gap:5px}
+ body.article-page .top.compact .actions{transform:scale(.72);opacity:.9}
+ body.article-page .top.compact .actions button::after{content:"";position:absolute;inset:-6px -3px}
+ body.article-page .top.compact .leave{transform:scale(.86)}
 }
 @media(max-width:345px){
- body.article-page .top.compact .actions button{width:24px;height:24px}
- body.article-page .top.compact .actions svg,body.article-page .top.compact .contentsOpen svg{width:12.5px;height:12.5px}
+ body.article-page .top.compact .actions{transform:scale(.66)}
 }
 @media(prefers-reduced-motion:reduce){
- body.article-page .rail,body.article-page .top,body.article-page .top::after,body.article-page .top :is(.bar,.brand span,.bar nav,.actions,.actions button,.actions svg,.leave){transition:none!important}
+ body.article-page .rail,body.article-page .top,body.article-page .top::before,body.article-page .top::after,body.article-page .top :is(.bar,.brand span,.bar nav,.actions,.actions button,.actions svg,.leave){transition:none!important}
 }
